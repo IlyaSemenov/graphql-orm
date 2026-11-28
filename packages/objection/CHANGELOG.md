@@ -1,5 +1,11 @@
 # objection-graphql-resolver
 
+## 7.6.2
+
+### Patch Changes
+
+- 2533d89: Fix an error when resolving a model without an ID column and none of its columns are requested.
+
 ## 7.6.1
 
 ### Patch Changes
