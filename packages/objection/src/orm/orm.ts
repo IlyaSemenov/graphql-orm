@@ -135,7 +135,8 @@ export const orm: ObjectionOrm = {
 
   preventSelectAll(query) {
     const { idColumn } = query.modelClass()
-    if (!query.has((QueryBuilder as any).SelectSelector)) {
+    // A model without an ID column has no column to select instead of all of them.
+    if (idColumn && !query.has((QueryBuilder as any).SelectSelector)) {
       query.select(fieldRef(query, typeof idColumn === "string" ? idColumn : idColumn[0]!))
     }
     return query
