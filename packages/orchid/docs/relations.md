@@ -92,4 +92,4 @@ query deep_nesting {
 }
 ```
 
-_\* Not currently true due to orchid-orm bug: https://github.com/romeerez/orchid-orm/issues/89_
+_\* Not currently true due to orchid-orm bug: <https://github.com/romeerez/orchid-orm/issues/89>_
