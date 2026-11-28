@@ -8,6 +8,7 @@
         "@changesets/cli": "^3.1.0",
         "@ilyasemenov/eslint-config": "^1.4.2",
         "@typescript/native": "npm:typescript@~7.0.2",
+        "changesets-release": "^2.3.1",
         "eslint": "^9.35.0",
         "publint": "^0.3.25",
         "tsdown": "^0.23.7",
@@ -622,6 +623,8 @@
     "chai": ["chai@5.2.1", "", { "dependencies": { "assertion-error": "2.0.1", "check-error": "2.1.1", "deep-eql": "5.0.2", "loupe": "3.1.4", "pathval": "2.0.1" } }, "sha512-5nFxhUrX0PqtyogoYOA8IPswy5sZFTOsBFl/9bNsmDLgsxYTzSZQJDPppDnZPTQbzSEm0hqGjWPzRemQCYbD6A=="],
 
     "chalk": ["chalk@4.1.2", "", { "dependencies": { "ansi-styles": "4.3.0", "supports-color": "7.2.0" } }, "sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA=="],
+
+    "changesets-release": ["changesets-release@2.3.1", "", { "bin": { "changesets-release": "dist/cli.mjs" } }, "sha512-fVVaPk97fW1j03qdJH1XyTAB1xk2QBx6catnfCVg8Sw2IzFCERSu6gVZHDyjoz22+7tvzMHiKq+HR3amY8gXcQ=="],
 
     "character-entities": ["character-entities@2.0.2", "", {}, "sha512-shx7oQ0Awen/BRIdkjkvz54PnEEI/EjwXDSIZp86/KKdbafHh1Df/RYGBhn4hbe2+uKC9FnT5UCEdyPz3ai9hQ=="],
 

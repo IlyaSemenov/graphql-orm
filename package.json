@@ -13,6 +13,7 @@
     "build": "bun run --filter '*' build",
     "lint": "eslint --fix .",
     "prepare": "lefthook install",
+    "release": "changesets-release",
     "test": "bun run --filter '*' test"
   },
   "devDependencies": {
@@ -20,6 +21,7 @@
     "@changesets/cli": "^3.1.0",
     "@ilyasemenov/eslint-config": "^1.4.2",
     "@typescript/native": "npm:typescript@~7.0.2",
+    "changesets-release": "^2.3.1",
     "eslint": "^9.35.0",
     "publint": "^0.3.25",
     "tsdown": "^0.23.7",
