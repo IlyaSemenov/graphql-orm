@@ -19,9 +19,10 @@ export interface TableResolverOptions<Orm extends OrmTypes, Context> {
   transform?(instance: any, context: TableResolveContext<Orm, Context>): void | PromiseLike<void>
 }
 
-export type SimpleFieldResolver<Orm extends OrmTypes, Context> =
+/** A same-name mapping, a source field name, or a custom resolver for a GraphQL field. */
+export type SimpleFieldResolver<Orm extends OrmTypes, Context, Source extends string = string> =
   | true
-  | string
+  | Source
   | FieldResolver<Orm, Context>
 
 export type TableResolveModifier<Orm extends OrmTypes, Context> = (
@@ -38,6 +39,7 @@ export interface TableResolveContext<
   type: string
 }
 
+/** A callback that applies a named GraphQL filter to a table query. */
 export type TableFilterModifier<Orm extends OrmTypes, Context> = FilterModifier<
   Orm,
   TableResolveContext<Orm, Context>

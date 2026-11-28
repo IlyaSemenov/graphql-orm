@@ -55,6 +55,10 @@ const graph = r.graph({
 })
 ```
 
+With a concrete table such as `db.post`, TypeScript checks string literals like `"text"` against the table's columns, relations, and the names in `modifiers`.
+If you declare the mapping separately, use `as const` to keep the source names as literals.
+For a typed GraphQL context, pass `Context` to `r.graph<Context>` so `r.table` can infer the table.
+
 To combine the new name with other options, pass the column as `tableField` of `r.field`:
 
 ```ts

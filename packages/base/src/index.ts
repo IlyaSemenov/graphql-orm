@@ -11,6 +11,11 @@ export type {
 export { GraphResolver } from "./resolvers/graph"
 export { definePageResolver } from "./resolvers/page"
 export { defineRelationResolver } from "./resolvers/relation"
-export type { TableResolveContext, TableResolverOptions } from "./resolvers/table"
+export type {
+  SimpleFieldResolver,
+  TableFilterModifier,
+  TableResolveContext,
+  TableResolverOptions,
+} from "./resolvers/table"
 export { TableResolver } from "./resolvers/table"
 export { runAfterQuery } from "./utils/run-after"

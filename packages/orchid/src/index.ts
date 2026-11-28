@@ -1,5 +1,6 @@
 export * from "./filter"
 export { createGraphResolver, createGraphResolver as graph } from "./resolvers/graph"
+export type { TableField } from "./resolvers/table"
 export { defineTableResolver, defineTableResolver as table } from "./resolvers/table"
 export { defineCursorPaginator as cursor, defineCursorPaginator } from "graphql-orm"
 export { defineFieldResolver, defineFieldResolver as field } from "graphql-orm"
