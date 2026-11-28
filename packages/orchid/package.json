@@ -31,7 +31,8 @@
   "scripts": {
     "dev": "bun --watch playground/readme.sample.ts",
     "build": "tsdown",
-    "test": "bun test && tsc --noEmit && tsc --noEmit -p tests && tstyche --target 6.0.3",
+    "test": "bun test",
+    "types": "bun check && bun check -p tests && tstyche --target 6.0.3",
     "prepublishOnly": "bun run build"
   },
   "dependencies": {

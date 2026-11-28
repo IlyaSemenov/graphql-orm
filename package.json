@@ -13,7 +13,8 @@
     "lint:check": "oxlint && oxfmt --check",
     "prepare": "lefthook install",
     "release": "changesets-release",
-    "test": "bun run --filter '*' test"
+    "test": "bun run --filter '*' test",
+    "types": "bun run --filter '*' types"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",

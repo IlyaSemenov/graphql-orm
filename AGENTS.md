@@ -37,6 +37,6 @@ Do not catalog files or restate information evident from their names and locatio
 
 ## Checks
 
-- Run the affected package's test script when behavior changes.
-- Run the affected package's build script when package exports, declarations, or supported runtimes change.
-- Run the Orchid package's type tests when its inferred public types change.
+- Run the affected package's `types` script when types or TypeScript configuration change; in the Orchid package, it also runs the type tests of its inferred public types.
+- Run the affected package's `test` script when behavior changes.
+- Run the affected package's `build` script when package exports, declarations, or supported runtimes change.
