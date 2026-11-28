@@ -20,19 +20,19 @@ export function createGraphResolver<Context = unknown>(
 class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrm, Context> {
   constructor(
     public readonly types: Record<string, TableResolver<ObjectionOrm, Context>>,
-    public readonly options: GraphResolverOptions<ObjectionOrm, Context> = {},
+    public override readonly options: GraphResolverOptions<ObjectionOrm, Context> = {},
   ) {
     super(orm, types, options)
   }
 
-  resolve<Query extends AnyQueryBuilder>(
+  override resolve<Query extends AnyQueryBuilder>(
     query: Query,
     options: GraphResolveOptions<Context>,
   ): Promise<Query["ResultType"]> {
     return super.resolve(query, options)
   }
 
-  resolvePage<M extends Model, Query extends QueryBuilder<M, M[]>>(
+  override resolvePage<M extends Model, Query extends QueryBuilder<M, M[]>>(
     query: Query,
     paginator: Paginator<ObjectionOrm, Context>,
     options: GraphResolveOptions<Context>,

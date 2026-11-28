@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { expect, test } from "vitest"
 
 import type { ResolverContext, Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"

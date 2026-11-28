@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,9 +10,9 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
-  password?: string
+  declare id?: number
+  declare name?: string
+  declare password?: string
 }
 
 const schema = gql`
@@ -112,7 +113,7 @@ await knex.schema.createTable("user", table => {
 test("model resolver fields access", async () => {
   await UserModel.query().insertGraph([{ name: "Alice", password: "secret" }])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: default_user(id: 1) {
@@ -122,11 +123,10 @@ test("model resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "default user",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 
   await expect(
     client.request(gql`
@@ -142,7 +142,7 @@ test("model resolver fields access", async () => {
     "Resolver for type User must either allow all fields or specify options.fields.",
   )
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: secure_user(id: 1) {
@@ -151,11 +151,10 @@ test("model resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice" },
-    },
     "secure user without password",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice" },
+  })
 
   await expect(
     client.request(gql`
@@ -169,7 +168,7 @@ test("model resolver fields access", async () => {
     `),
   ).rejects.toThrow("No field resolver defined for field User.password")
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: user1(id: 1) {
@@ -179,13 +178,12 @@ test("model resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "model-level allowAllFields",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: user2(id: 1) {
@@ -195,9 +193,8 @@ test("model resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "graph-level allowAllFields",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 })

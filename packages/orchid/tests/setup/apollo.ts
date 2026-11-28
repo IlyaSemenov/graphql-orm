@@ -1,7 +1,8 @@
+import { afterAll } from "bun:test"
+
 import type { ApolloServerOptions } from "@apollo/server"
 import { ApolloServer } from "@apollo/server"
 import { startStandaloneServer } from "@apollo/server/standalone"
-import { afterAll } from "vitest"
 
 export interface ResolverContext {
   userId: number | null

@@ -1,6 +1,7 @@
+import { afterAll } from "bun:test"
+
 import Knex from "knex"
 import { Model } from "objection"
-import { afterAll } from "vitest"
 
 export async function setupDb() {
   const knex = Knex({

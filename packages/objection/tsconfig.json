@@ -1,9 +1,9 @@
 {
-  "extends": "tsconfig-vite-node/tsconfig.json",
+  "extends": "@tsconfig/bun",
   "compilerOptions": {
-    // Using "target": "ESNext" (default coming from tsconfig-vite-node) breaks sqlite.
-    // tests/main/m2m.test.ts: SQLITE_CONSTRAINT: NOT NULL constraint failed
-    "target": "ES2021",
+    "types": ["bun"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "paths": {
       "objection-graphql-resolver": ["./src"],
       "objection-pagination": ["../objection-pagination/src"],

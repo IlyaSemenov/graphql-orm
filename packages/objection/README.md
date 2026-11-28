@@ -40,8 +40,8 @@ import * as r from "objection-graphql-resolver"
 class PostModel extends Model {
   static tableName = "post"
 
-  id?: number
-  text?: string
+  declare id?: number
+  declare text?: string
 }
 
 // Define GraphQL schema

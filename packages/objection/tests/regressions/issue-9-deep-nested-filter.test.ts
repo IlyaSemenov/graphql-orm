@@ -1,9 +1,10 @@
 // Demo test for https://github.com/IlyaSemenov/objection-graphql-resolver/issues/9
 
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -24,9 +25,9 @@ class CompanyModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  offices?: OfficeModel[]
+  declare id?: number
+  declare name?: string
+  declare offices?: OfficeModel[]
 }
 
 class OfficeModel extends Model {
@@ -45,9 +46,9 @@ class OfficeModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  staffMembers?: StaffModel[]
+  declare id?: number
+  declare name?: string
+  declare staffMembers?: StaffModel[]
 }
 
 class StaffModel extends Model {
@@ -66,17 +67,17 @@ class StaffModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  expenses?: ExpenseModel[]
+  declare id?: number
+  declare name?: string
+  declare expenses?: ExpenseModel[]
 }
 
 class ExpenseModel extends Model {
   static tableName = "expense"
 
-  id?: number
-  amount?: number
-  status?: "pending" | "complete"
+  declare id?: number
+  declare amount?: number
+  declare status?: "pending" | "complete"
 }
 
 const schema = gql`
@@ -175,7 +176,7 @@ test("filter expenses", async () => {
     },
   ])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       query {
         companies {
@@ -191,21 +192,20 @@ test("filter expenses", async () => {
         }
       }
     `),
-    {
-      companies: [
-        {
-          offices: [
-            {
-              staffMembers: [
-                {
-                  name: "Alice",
-                  expenses: [{ id: 2, status: "pending" }],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  )
+  ).toEqual({
+    companies: [
+      {
+        offices: [
+          {
+            staffMembers: [
+              {
+                name: "Alice",
+                expenses: [{ id: 2, status: "pending" }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
 })

@@ -1,9 +1,10 @@
 // Repeat demo sample from README.md
 
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -11,8 +12,8 @@ import { setup } from "../setup"
 class PostModel extends Model {
   static tableName = "post"
 
-  id?: number
-  text?: string
+  declare id?: number
+  declare text?: string
 }
 
 const typeDefs = gql`
@@ -76,5 +77,5 @@ test("readme demo sample", async () => {
     }
   `)
 
-  assert.deepEqual(posts, [{ id: 1, text: "Hello, world!" }])
+  expect(posts).toEqual([{ id: 1, text: "Hello, world!" }])
 })

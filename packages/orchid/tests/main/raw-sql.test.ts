@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -66,7 +67,7 @@ const client = await createClient({ typeDefs: schema, resolvers })
 test("raw sql", async () => {
   await db.user.create({ name: "Alice" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -74,8 +75,7 @@ test("raw sql", async () => {
         }
       }
     `),
-    {
-      user: { upper_name: "ALICE" },
-    },
-  )
+  ).toEqual({
+    user: { upper_name: "ALICE" },
+  })
 })

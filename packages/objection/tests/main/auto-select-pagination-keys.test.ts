@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,9 +10,9 @@ import { setup } from "../setup"
 class BookModel extends Model {
   static tableName = "book"
 
-  id?: number
-  title?: string
-  author?: string
+  declare id?: number
+  declare title?: string
+  declare author?: string
 }
 
 const schema = gql`
@@ -59,7 +60,7 @@ test("auto select pagination key", async () => {
     { title: "Tom Sawyer", author: "Mark Twain" },
   ])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         books {
@@ -69,11 +70,10 @@ test("auto select pagination key", async () => {
         }
       }
     `),
-    {
-      books: {
-        nodes: [{ title: "1984" }],
-      },
-    },
     "pagination works without selecting author explicitly",
-  )
+  ).toEqual({
+    books: {
+      nodes: [{ title: "1984" }],
+    },
+  })
 })

@@ -15,12 +15,12 @@ export function createGraphResolver<Context = unknown>(
 class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrm, Context> {
   constructor(
     public readonly types: Record<string, TableResolver<OrchidOrm, Context>>,
-    public readonly options: GraphResolverOptions<OrchidOrm, Context> = {},
+    public override readonly options: GraphResolverOptions<OrchidOrm, Context> = {},
   ) {
     super(orm, types, options)
   }
 
-  resolve<T>(
+  override resolve<T>(
     query: Query & {
       returnType: unknown extends T
         ? any

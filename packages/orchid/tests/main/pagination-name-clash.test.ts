@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -78,7 +79,7 @@ const graph = r.graph({
 
 const resolvers: Resolvers = {
   Query: {
-    async posts_page(_parent, args, context, info) {
+    async posts_page(_parent, _args, context, info) {
       return await graph.resolvePage(db.post.order({ id: "DESC" }), r.cursor({ take: 1 }), {
         context,
         info,

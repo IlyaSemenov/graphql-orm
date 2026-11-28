@@ -1,8 +1,9 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import type { QueryBuilder } from "objection"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -10,9 +11,9 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
-  favorite_tag?: string
+  declare id?: number
+  declare name?: string
+  declare favorite_tag?: string
 }
 
 class PostModel extends Model {
@@ -30,9 +31,9 @@ class PostModel extends Model {
     },
   }
 
-  id?: number
-  text?: string
-  tag?: string
+  declare id?: number
+  declare text?: string
+  declare tag?: string
 }
 
 const schema = gql`
@@ -85,7 +86,7 @@ test("filter with async modifier", async () => {
     { text: "Elon Musk marries again.", tag: "celebrities" },
   ])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { favorite_for_user: 2 }) {
@@ -93,8 +94,7 @@ test("filter with async modifier", async () => {
         }
       }
     `),
-    {
-      posts: [{ text: "Elon Musk marries again." }],
-    },
-  )
+  ).toEqual({
+    posts: [{ text: "Elon Musk marries again." }],
+  })
 })

@@ -111,7 +111,7 @@ export class TableResolver<Orm extends OrmAdapter, Context> {
       query = modify(query, context)
     }
 
-    for (const subtree of Object.values(tree.fieldsByTypeName[type])) {
+    for (const subtree of Object.values(tree.fieldsByTypeName[type]!)) {
       const field = subtree.name
       const r: FieldResolver<Orm, Context> | undefined =
         this.tableFieldResolvers?.[field] ||

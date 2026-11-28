@@ -1,6 +1,9 @@
 {
-  "extends": "tsconfig-vite-node/tsconfig.json",
+  "extends": "@tsconfig/bun",
   "compilerOptions": {
+    "types": ["bun"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "paths": {
       "orchid-graphql": ["./src"],
       "graphql-orm": ["../base/src"]

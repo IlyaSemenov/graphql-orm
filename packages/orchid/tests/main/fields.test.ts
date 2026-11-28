@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -119,7 +120,7 @@ const client = await createClient({ typeDefs: schema, resolvers })
 test("table resolver fields access", async () => {
   await db.user.create({ name: "Alice", password: "secret" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: default_user(id: 1) {
@@ -129,11 +130,10 @@ test("table resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "default user",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 
   await expect(
     client.request(gql`
@@ -149,7 +149,7 @@ test("table resolver fields access", async () => {
     "Resolver for type User must either allow all fields or specify options.fields.",
   )
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: secure_user(id: 1) {
@@ -158,11 +158,10 @@ test("table resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice" },
-    },
     "secure user without password",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice" },
+  })
 
   await expect(
     client.request(gql`
@@ -176,7 +175,7 @@ test("table resolver fields access", async () => {
     `),
   ).rejects.toThrow("No field resolver defined for field User.password")
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: user1(id: 1) {
@@ -186,13 +185,12 @@ test("table resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "table-level allowAllFields",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user: user2(id: 1) {
@@ -202,9 +200,8 @@ test("table resolver fields access", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "graph-level allowAllFields",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 })

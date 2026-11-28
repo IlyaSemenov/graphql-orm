@@ -29,9 +29,9 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "vite-node --watch playground/readme.sample.ts",
+    "dev": "bun --watch playground/readme.sample.ts",
     "build": "tsdown",
-    "test": "vitest run && tsc --noEmit && tsc --noEmit -p tests && tstyche --target 6.0.3",
+    "test": "bun test && tsc --noEmit && tsc --noEmit -p tests && tstyche --target 6.0.3",
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
@@ -40,17 +40,14 @@
   },
   "devDependencies": {
     "@apollo/server": "^4.7.1",
+    "@tsconfig/bun": "^1.0.12",
+    "@types/bun": "^1.4.5",
     "graphql": "^16.6.0",
     "graphql-request": "^6.0.0",
     "graphql-tag": "^2.12.6",
     "orchid-orm": "~1.78.5",
     "postgres": "^3.4.9",
-    "tsconfig-vite-node": "^1.1.2",
-    "tstyche": "^4.3.0",
-    "vite": "^7.0.5",
-    "vite-node": "^3.2.4",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.4"
+    "tstyche": "^4.3.0"
   },
   "peerDependencies": {
     "graphql": "^16",

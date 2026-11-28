@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -133,7 +134,7 @@ test("filter relation", async () => {
     },
   ])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         books {
@@ -144,15 +145,14 @@ test("filter relation", async () => {
         }
       }
     `),
-    {
-      books: [
-        { title: "1984", authors: [] },
-        { title: "Tom Sawyer", authors: [{ name: "Mark Twain" }] },
-        {
-          title: "Imaginary Book",
-          authors: [{ name: "Bill Gates" }, { name: "Mark Twain" }],
-        },
-      ],
-    },
-  )
+  ).toEqual({
+    books: [
+      { title: "1984", authors: [] },
+      { title: "Tom Sawyer", authors: [{ name: "Mark Twain" }] },
+      {
+        title: "Imaginary Book",
+        authors: [{ name: "Bill Gates" }, { name: "Mark Twain" }],
+      },
+    ],
+  })
 })

@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -146,7 +147,7 @@ await db.post.createMany([
 ])
 
 test("filters", async () => {
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { author_id: 1 }) {
@@ -154,13 +155,12 @@ test("filters", async () => {
         }
       }
     `),
-    {
-      posts: [{ id: 1 }, { id: 2 }, { id: 4 }],
-    },
     "filter by field value",
-  )
+  ).toEqual({
+    posts: [{ id: 1 }, { id: 2 }, { id: 4 }],
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { id__in: [3, 5] }) {
@@ -168,11 +168,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ id: 3 }, { id: 5 }] },
     "filter by id__in",
-  )
+  ).toEqual({ posts: [{ id: 3 }, { id: 5 }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { id__lt: 3 }) {
@@ -180,11 +179,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ id: 1 }, { id: 2 }] },
     "filter by id__lt",
-  )
+  ).toEqual({ posts: [{ id: 1 }, { id: 2 }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { id__lte: 3 }) {
@@ -192,11 +190,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ id: 1 }, { id: 2 }, { id: 3 }] },
     "filter by id__lte",
-  )
+  ).toEqual({ posts: [{ id: 1 }, { id: 2 }, { id: 3 }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { id__gt: 4 }) {
@@ -204,11 +201,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ id: 5 }, { id: 6 }] },
     "filter by id__gt",
-  )
+  ).toEqual({ posts: [{ id: 5 }, { id: 6 }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { id__gte: 4 }) {
@@ -216,11 +212,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ id: 4 }, { id: 5 }, { id: 6 }] },
     "filter by id__gte",
-  )
+  ).toEqual({ posts: [{ id: 4 }, { id: 5 }, { id: 6 }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { text__contains: "COVID" }) {
@@ -228,11 +223,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ text: "Latest COVID news." }, { text: "COVID vs Flu?" }] },
     "filter operator like",
-  )
+  ).toEqual({ posts: [{ text: "Latest COVID news." }, { text: "COVID vs Flu?" }] })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { text__contains: "COVID" }) {
@@ -240,11 +234,10 @@ test("filters", async () => {
         }
       }
     `),
-    { posts: [{ text: "Latest COVID news." }, { text: "COVID vs Flu?" }] },
     "filter operator contains",
-  )
+  ).toEqual({ posts: [{ text: "Latest COVID news." }, { text: "COVID vs Flu?" }] })
 
-  assert.deepEqual(
+  expect(
     (
       await client.request<any>(gql`
         {
@@ -254,11 +247,10 @@ test("filters", async () => {
         }
       `)
     ).posts.length,
-    5,
     "filter by modifier",
-  )
+  ).toEqual(5)
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { search: "news" }) {
@@ -266,13 +258,12 @@ test("filters", async () => {
         }
       }
     `),
-    {
-      posts: [{ text: "Latest COVID news." }, { text: "Good news from China." }],
-    },
     "filter by parametrized modifier",
-  )
+  ).toEqual({
+    posts: [{ text: "Latest COVID news." }, { text: "Good news from China." }],
+  })
 
-  assert.deepEqual(
+  expect(
     (
       await client.request<any>(gql`
         {
@@ -282,11 +273,10 @@ test("filters", async () => {
         }
       `)
     ).posts.length,
-    6,
     "ignore filter in non-filterable root query",
-  )
+  ).toEqual(6)
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -296,15 +286,14 @@ test("filters", async () => {
         }
       }
     `),
-    {
-      user: {
-        posts: [{ text: "Good news from China." }],
-      },
-    },
     "nested filter",
-  )
+  ).toEqual({
+    user: {
+      posts: [{ text: "Good news from China." }],
+    },
+  })
 
-  assert.deepEqual(
+  expect(
     (
       await client.request<any>(gql`
         {
@@ -316,13 +305,12 @@ test("filters", async () => {
         }
       `)
     ).user.posts.length,
-    3,
     "ignore filter in non-filterable relation",
-  )
+  ).toEqual(3)
 })
 
 test("allowAllFilters", async () => {
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         users: users1(filter: { name__contains: "ob" }) {
@@ -330,13 +318,12 @@ test("allowAllFilters", async () => {
         }
       }
     `),
-    {
-      users: [{ id: 1 }, { id: 2 }, { id: 3 }],
-    },
     "filters not enabled",
-  )
+  ).toEqual({
+    users: [{ id: 1 }, { id: 2 }, { id: 3 }],
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         users: users2(filter: { name__contains: "ob" }) {
@@ -344,13 +331,12 @@ test("allowAllFilters", async () => {
         }
       }
     `),
-    {
-      users: [{ id: 2 }],
-    },
     "table-level allowAllFilters",
-  )
+  ).toEqual({
+    users: [{ id: 2 }],
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         users: users3(filter: { name__contains: "ob" }) {
@@ -358,9 +344,8 @@ test("allowAllFilters", async () => {
         }
       }
     `),
-    {
-      users: [{ id: 2 }],
-    },
     "graph-level allowAllFilters",
-  )
+  ).toEqual({
+    users: [{ id: 2 }],
+  })
 })

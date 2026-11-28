@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model, raw } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,8 +10,8 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
+  declare id?: number
+  declare name?: string
 }
 
 const schema = gql`
@@ -53,7 +54,7 @@ await knex.schema.createTable("user", table => {
 test("raw sql", async () => {
   await UserModel.query().insert({ name: "Alice" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -61,8 +62,7 @@ test("raw sql", async () => {
         }
       }
     `),
-    {
-      user: { upper_name: "ALICE" },
-    },
-  )
+  ).toEqual({
+    user: { upper_name: "ALICE" },
+  })
 })

@@ -1,16 +1,17 @@
 // Regression test for https://github.com/IlyaSemenov/objection-graphql-resolver/issues/1
 
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
 
 class CModel extends Model {
   static tableName = "c"
-  id?: string
+  declare id?: string
 
   // no relationMappings defined on purpose
 }
@@ -44,7 +45,7 @@ await knex.schema.createTable("c", c => {
 test("allow model without relationMappings", async () => {
   await CModel.query().insert({ id: "foo" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         all_c {
@@ -52,8 +53,7 @@ test("allow model without relationMappings", async () => {
         }
       }
     `),
-    {
-      all_c: [{ id: "foo" }],
-    },
-  )
+  ).toEqual({
+    all_c: [{ id: "foo" }],
+  })
 })

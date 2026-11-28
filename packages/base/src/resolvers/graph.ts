@@ -55,18 +55,20 @@ export class GraphResolver<Orm extends OrmAdapter, Context> {
     // Dive into subtree if requested.
     if (context.path) {
       for (const field of context.path) {
-        const type = Object.keys(tree.fieldsByTypeName)[0]
-        tree = tree.fieldsByTypeName[type][field]
-        if (!tree) {
+        // A resolve tree has exactly one type at each level.
+        const type = Object.keys(tree.fieldsByTypeName)[0]!
+        const subtree = tree.fieldsByTypeName[type]![field]
+        if (!subtree) {
           // This graphql field was never requested, ignore.
           // This happens when a user resolves a graph for a root subfield which was not requested by the client (and is thus not present in the tree).
           //
           // FIXME: this break typings contract. We are supposed to return a query.
           return Promise.resolve()
         }
+        tree = subtree
       }
     }
-    const type = Object.keys(tree.fieldsByTypeName)[0]
+    const type = Object.keys(tree.fieldsByTypeName)[0]!
     const typeResolver = this.typeResolvers[type]
     if (!typeResolver) {
       throw new Error(`Resolver not found for type ${type}.`)

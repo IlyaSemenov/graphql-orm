@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,8 +10,8 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
+  declare id?: number
+  declare name?: string
 }
 
 const schema = gql`
@@ -69,11 +70,11 @@ test("root pagination", async () => {
   function testUsers(name: string, response: any, users: any[], must_have_cursor: boolean) {
     const { cursor, nodes } = response.users
     if (must_have_cursor) {
-      assert.ok(cursor, `${name}: has cursor`)
+      expect(cursor, `${name}: has cursor`).toBeTruthy()
     } else {
-      assert.notOk(cursor, `${name}: has no cursor`)
+      expect(cursor, `${name}: has no cursor`).toBeFalsy()
     }
-    assert.deepEqual(nodes, users, name)
+    expect(nodes, name).toEqual(users)
     return cursor
   }
 

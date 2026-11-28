@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -71,7 +72,7 @@ const client = await createClient({ typeDefs: schema, resolvers })
 test("field transform", async () => {
   await db.user.create({ name: "Alice", password: "secret" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -81,13 +82,12 @@ test("field transform", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice", password: null },
-    },
     "reject password to public",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: null },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(
       gql`
         {
@@ -101,13 +101,12 @@ test("field transform", async () => {
       undefined,
       { user_id: "2" },
     ),
-    {
-      user: { id: 1, name: "Alice", password: null },
-    },
     "reject password to other users",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: null },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(
       gql`
         {
@@ -121,9 +120,8 @@ test("field transform", async () => {
       undefined,
       { user_id: "1" },
     ),
-    {
-      user: { id: 1, name: "Alice", password: "secret" },
-    },
     "return own password to user",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice", password: "secret" },
+  })
 })

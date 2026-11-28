@@ -16,8 +16,8 @@ import * as r from "objection-graphql-resolver"
 class PostModel extends Model {
   static tableName = "post"
 
-  id?: number
-  text?: string
+  declare id?: number
+  declare text?: string
 }
 
 // Define GraphQL schema
@@ -76,9 +76,3 @@ const { url } = await startStandaloneServer(server, {
   listen: { port: 4000 },
 })
 console.log(`Listening on ${url}`)
-
-if (import.meta.hot) {
-  import.meta.hot.on("vite:beforeFullReload", async () => {
-    await server.stop()
-  })
-}

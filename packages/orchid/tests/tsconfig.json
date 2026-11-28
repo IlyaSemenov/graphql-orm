@@ -1,4 +1,13 @@
 {
   "extends": "../tsconfig",
+  "compilerOptions": {
+    // Models and tables follow the Objection.js and Orchid ORM documentation, which declare overridden members without `override`.
+    "noImplicitOverride": false,
+    // Bun does not resolve the paths of an extended config, and resolves the package name to its build instead.
+    "paths": {
+      "orchid-graphql": ["../src"],
+      "graphql-orm": ["../../base/src"]
+    }
+  },
   "include": ["**/*.ts", "../playground/**/*.ts"]
 }

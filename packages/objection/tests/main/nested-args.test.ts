@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -26,10 +27,10 @@ class AuthorModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  country?: string
-  books?: BookModel[]
+  declare id?: number
+  declare name?: string
+  declare country?: string
+  declare books?: BookModel[]
 }
 
 class BookModel extends Model {
@@ -52,9 +53,9 @@ class BookModel extends Model {
     }
   }
 
-  id?: number
-  title?: string
-  authors?: AuthorModel[]
+  declare id?: number
+  declare title?: string
+  declare authors?: AuthorModel[]
 }
 
 const schema = gql`
@@ -147,7 +148,7 @@ test("filter relation", async () => {
     { relate: true },
   )
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         books {
@@ -158,15 +159,14 @@ test("filter relation", async () => {
         }
       }
     `),
-    {
-      books: [
-        { title: "1984", authors: [] },
-        { title: "Tom Sawyer", authors: [{ name: "Mark Twain" }] },
-        {
-          title: "Imaginary Book",
-          authors: [{ name: "Bill Gates" }, { name: "Mark Twain" }],
-        },
-      ],
-    },
-  )
+  ).toEqual({
+    books: [
+      { title: "1984", authors: [] },
+      { title: "Tom Sawyer", authors: [{ name: "Mark Twain" }] },
+      {
+        title: "Imaginary Book",
+        authors: [{ name: "Bill Gates" }, { name: "Mark Twain" }],
+      },
+    ],
+  })
 })

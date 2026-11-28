@@ -1,7 +1,9 @@
+import { expect, test } from "bun:test"
+import assert from "node:assert"
+
 import gql from "graphql-tag"
 import { Model, ref } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,8 +11,8 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
+  declare id?: number
+  declare name?: string
 
   get url() {
     assert(this.id !== undefined)
@@ -67,7 +69,7 @@ await knex.schema.createTable("user", table => {
 test("virtual fields", async () => {
   await UserModel.query().insert({ name: "Alice" })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -75,11 +77,10 @@ test("virtual fields", async () => {
         }
       }
     `),
-    {
-      user: { url: "/user/1" },
-    },
     "fetch guarded virtual field",
-  )
+  ).toEqual({
+    user: { url: "/user/1" },
+  })
 
   await expect(
     client.request(gql`
@@ -92,7 +93,7 @@ test("virtual fields", async () => {
     "break on fetching naive virtual field",
   ).rejects.toThrow()
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -101,9 +102,8 @@ test("virtual fields", async () => {
         }
       }
     `),
-    {
-      user: { name: "Alice", upper_name: "ALICE" },
-    },
     "fetch naive virtual field with manual ref",
-  )
+  ).toEqual({
+    user: { name: "Alice", upper_name: "ALICE" },
+  })
 })

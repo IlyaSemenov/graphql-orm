@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -19,17 +20,17 @@ class PostModel extends Model {
     }
   }
 
-  id?: number
-  text?: string
-  comments?: CommentModel[]
+  declare id?: number
+  declare text?: string
+  declare comments?: CommentModel[]
 }
 
 class CommentModel extends Model {
   static tableName = "comment"
 
-  id?: number
-  text?: string
-  post_id?: number
+  declare id?: number
+  declare text?: string
+  declare post_id?: number
 }
 
 const schema = gql`

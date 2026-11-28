@@ -10,7 +10,7 @@ import type { AnyQueryBuilder } from "objection"
 import type { ObjectionOrm } from "./orm/orm"
 import { orm } from "./orm/orm"
 
-export { FilterValue }
+export type { FilterValue }
 
 export type FilterQueryOptions<Context = undefined> = _FilterQueryOptions<ObjectionOrm, Context>
 

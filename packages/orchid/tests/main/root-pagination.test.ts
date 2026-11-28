@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -94,11 +95,11 @@ await db.user.createMany([
 function testUsers(name: string, response: any, users: any[], must_have_cursor: boolean) {
   const { cursor, nodes } = response.users
   if (must_have_cursor) {
-    assert.ok(cursor, `${name}: has cursor`)
+    expect(cursor, `${name}: has cursor`).toBeTruthy()
   } else {
-    assert.notOk(cursor, `${name}: has no cursor`)
+    expect(cursor, `${name}: has no cursor`).toBeFalsy()
   }
-  assert.deepEqual(nodes, users, name)
+  expect(nodes, name).toEqual(users)
   return cursor
 }
 

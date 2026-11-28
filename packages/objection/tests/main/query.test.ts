@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -9,8 +10,8 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
-  id?: number
-  name?: string
+  declare id?: number
+  declare name?: string
 }
 
 const schema = gql`
@@ -50,7 +51,7 @@ await knex.schema.createTable("user", table => {
 test("access fields", async () => {
   await UserModel.query().insertGraph([{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 1) {
@@ -59,13 +60,12 @@ test("access fields", async () => {
         }
       }
     `),
-    {
-      user: { id: 1, name: "Alice" },
-    },
     "fetch object",
-  )
+  ).toEqual({
+    user: { id: 1, name: "Alice" },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 2) {
@@ -73,13 +73,12 @@ test("access fields", async () => {
         }
       }
     `),
-    {
-      user: { name: "Bob" },
-    },
     "fetch object",
-  )
+  ).toEqual({
+    user: { name: "Bob" },
+  })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         user(id: 9562876) {
@@ -88,11 +87,10 @@ test("access fields", async () => {
         }
       }
     `),
-    { user: null },
     "fetch missing object",
-  )
+  ).toEqual({ user: null })
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         users {
@@ -100,9 +98,8 @@ test("access fields", async () => {
         }
       }
     `),
-    {
-      users: [{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }],
-    },
     "fetch objects",
-  )
+  ).toEqual({
+    users: [{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }],
+  })
 })

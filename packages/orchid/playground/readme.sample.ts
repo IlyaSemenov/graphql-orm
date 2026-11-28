@@ -88,9 +88,3 @@ const { url } = await startStandaloneServer(server, {
   listen: { port: 4000 },
 })
 console.log(`Listening on ${url}`)
-
-if (import.meta.hot) {
-  import.meta.hot.on("vite:beforeFullReload", async () => {
-    await server.stop()
-  })
-}

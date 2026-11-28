@@ -1,8 +1,9 @@
 // Repeat demo sample from README.md
 
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -86,5 +87,5 @@ test("readme demo sample", async () => {
     }
   `)
 
-  assert.deepEqual(posts, [{ id: 1, text: "Hello, world!" }])
+  expect(posts).toEqual([{ id: 1, text: "Hello, world!" }])
 })

@@ -1,8 +1,9 @@
+import { expect, test } from "bun:test"
+
 import type { QueryBuilder } from "objection"
 import { Model, ref } from "objection"
 import type { FilterModifiers, FilterValue } from "objection-graphql-resolver"
 import { filterQuery } from "objection-graphql-resolver"
-import { expect, test } from "vitest"
 
 import { setupDb } from "../setup"
 
@@ -19,9 +20,9 @@ class UserModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  posts?: PostModel[]
+  declare id?: number
+  declare name?: string
+  declare posts?: PostModel[]
 }
 
 class PostModel extends Model {
@@ -43,11 +44,11 @@ class PostModel extends Model {
     },
   }
 
-  id?: number
-  text?: string
-  is_draft?: boolean
-  author_id?: number
-  author?: UserModel
+  declare id?: number
+  declare text?: string
+  declare is_draft?: boolean
+  declare author_id?: number
+  declare author?: UserModel
 }
 
 const knex = await setupDb()
@@ -83,16 +84,16 @@ const modifiers: FilterModifiers = {
 }
 
 test("filter by id", async () => {
-  await expect(filterQuery(PostModel.query().select("text"), { author_id: 1 })).resolves
+  expect(await filterQuery(PostModel.query().select("text"), { author_id: 1 }))
     .toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "text": "Oil price rising.",
       },
-      {
+      PostModel {
         "text": "Is communism dead yet?",
       },
-      {
+      PostModel {
         "text": "Good news from China.",
       },
     ]
@@ -100,10 +101,10 @@ test("filter by id", async () => {
 })
 
 test("filter by is_draft", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { is_draft: true })).resolves
+  expect(await filterQuery(PostModel.query().select("id"), { is_draft: true }))
     .toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 6,
       },
     ]
@@ -111,13 +112,13 @@ test("filter by is_draft", async () => {
 })
 
 test("filter by id__in", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { id__in: [3, 5] })).resolves
+  expect(await filterQuery(PostModel.query().select("id"), { id__in: [3, 5] }))
     .toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 3,
       },
-      {
+      PostModel {
         "id": 5,
       },
     ]
@@ -125,13 +126,12 @@ test("filter by id__in", async () => {
 })
 
 test("filter by id__lt", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { id__lt: 3 })).resolves
-    .toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().select("id"), { id__lt: 3 })).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 1,
       },
-      {
+      PostModel {
         "id": 2,
       },
     ]
@@ -139,16 +139,15 @@ test("filter by id__lt", async () => {
 })
 
 test("filter by id__lte", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { id__lte: 3 })).resolves
-    .toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().select("id"), { id__lte: 3 })).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 1,
       },
-      {
+      PostModel {
         "id": 2,
       },
-      {
+      PostModel {
         "id": 3,
       },
     ]
@@ -156,13 +155,12 @@ test("filter by id__lte", async () => {
 })
 
 test("filter by id__gt", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { id__gt: 4 })).resolves
-    .toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().select("id"), { id__gt: 4 })).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 5,
       },
-      {
+      PostModel {
         "id": 6,
       },
     ]
@@ -170,16 +168,15 @@ test("filter by id__gt", async () => {
 })
 
 test("filter by id__gte", async () => {
-  await expect(filterQuery(PostModel.query().select("id"), { id__gte: 4 })).resolves
-    .toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().select("id"), { id__gte: 4 })).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "id": 4,
       },
-      {
+      PostModel {
         "id": 5,
       },
-      {
+      PostModel {
         "id": 6,
       },
     ]
@@ -187,16 +184,16 @@ test("filter by id__gte", async () => {
 })
 
 test("filter by text__like", async () => {
-  await expect(
-    filterQuery(PostModel.query().select("text"), { text__like: "COVID" }),
-  ).resolves.toMatchInlineSnapshot(`[]`)
+  expect(
+    await filterQuery(PostModel.query().select("text"), { text__like: "COVID" }),
+  ).toMatchInlineSnapshot(`[]`)
 })
 
 test("filter by model modifier (published)", async () => {
-  await expect(filterQuery(PostModel.query().count(), { published: true }, { modifiers })).resolves
+  expect(await filterQuery(PostModel.query().count(), { published: true }, { modifiers }))
     .toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "count(*)": 5,
       },
     ]
@@ -204,22 +201,22 @@ test("filter by model modifier (published)", async () => {
 })
 
 test("filter by parametrized modifier (search)", async () => {
-  await expect(
-    filterQuery(PostModel.query().select("text"), { search: "news" }, { modifiers }),
-  ).resolves.toMatchInlineSnapshot(`[]`)
+  expect(
+    await filterQuery(PostModel.query().select("text"), { search: "news" }, { modifiers }),
+  ).toMatchInlineSnapshot(`[]`)
 })
 
 test("no filter", async () => {
-  await expect(filterQuery(PostModel.query().count(), null)).resolves.toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().count(), null)).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "count(*)": 6,
       },
     ]
   `)
-  await expect(filterQuery(PostModel.query().count(), undefined)).resolves.toMatchInlineSnapshot(`
+  expect(await filterQuery(PostModel.query().count(), undefined)).toMatchInlineSnapshot(`
     [
-      {
+      PostModel {
         "count(*)": 6,
       },
     ]

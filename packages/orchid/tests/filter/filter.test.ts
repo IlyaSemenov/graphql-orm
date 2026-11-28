@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import type { FilterModifiers, FilterValue } from "orchid-graphql"
 import { filterQuery } from "orchid-graphql"
-import { expect, test } from "vitest"
 
 import { BaseTable, createDb } from "../setup"
 
@@ -70,7 +71,7 @@ async function asArray<T>(query: PromiseLike<T[]>): Promise<T[]> {
 }
 
 test("filter by id", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("text"), { author_id: 1 }))).resolves
+  expect(await asArray(filterQuery(db.post.pluck("text"), { author_id: 1 })))
     .toMatchInlineSnapshot(`
     [
       "Oil price rising.",
@@ -81,7 +82,7 @@ test("filter by id", async () => {
 })
 
 test("filter by is_draft", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("text"), { is_draft: true }))).resolves
+  expect(await asArray(filterQuery(db.post.pluck("text"), { is_draft: true })))
     .toMatchInlineSnapshot(`
     [
       "This is draft...",
@@ -90,7 +91,7 @@ test("filter by is_draft", async () => {
 })
 
 test("filter by id__in", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("id"), { id__in: [3, 5] }))).resolves
+  expect(await asArray(filterQuery(db.post.pluck("id"), { id__in: [3, 5] })))
     .toMatchInlineSnapshot(`
     [
       3,
@@ -100,8 +101,7 @@ test("filter by id__in", async () => {
 })
 
 test("filter by id__lt", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("id"), { id__lt: 3 }))).resolves
-    .toMatchInlineSnapshot(`
+  expect(await asArray(filterQuery(db.post.pluck("id"), { id__lt: 3 }))).toMatchInlineSnapshot(`
     [
       1,
       2,
@@ -110,8 +110,7 @@ test("filter by id__lt", async () => {
 })
 
 test("filter by id__lte", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("id"), { id__lte: 3 }))).resolves
-    .toMatchInlineSnapshot(`
+  expect(await asArray(filterQuery(db.post.pluck("id"), { id__lte: 3 }))).toMatchInlineSnapshot(`
     [
       1,
       2,
@@ -121,8 +120,7 @@ test("filter by id__lte", async () => {
 })
 
 test("filter by id__gt", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("id"), { id__gt: 4 }))).resolves
-    .toMatchInlineSnapshot(`
+  expect(await asArray(filterQuery(db.post.pluck("id"), { id__gt: 4 }))).toMatchInlineSnapshot(`
     [
       5,
       6,
@@ -131,8 +129,7 @@ test("filter by id__gt", async () => {
 })
 
 test("filter by id__gte", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("id"), { id__gte: 4 }))).resolves
-    .toMatchInlineSnapshot(`
+  expect(await asArray(filterQuery(db.post.pluck("id"), { id__gte: 4 }))).toMatchInlineSnapshot(`
     [
       4,
       5,
@@ -142,7 +139,7 @@ test("filter by id__gte", async () => {
 })
 
 test("filter by text__contains", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("text"), { text__contains: "COVID" }))).resolves
+  expect(await asArray(filterQuery(db.post.pluck("text"), { text__contains: "COVID" })))
     .toMatchInlineSnapshot(`
     [
       "Latest COVID news.",
@@ -152,14 +149,14 @@ test("filter by text__contains", async () => {
 })
 
 test("filter by modifier (published)", async () => {
-  await expect(
-    filterQuery(db.post.count(), { published: true }, { modifiers }),
-  ).resolves.toMatchInlineSnapshot(`5`)
+  expect(
+    await filterQuery(db.post.count(), { published: true }, { modifiers }),
+  ).toMatchInlineSnapshot(`5`)
 })
 
 test("filter by parametrized modifier (search)", async () => {
-  await expect(asArray(filterQuery(db.post.pluck("text"), { search: "news" }, { modifiers })))
-    .resolves.toMatchInlineSnapshot(`
+  expect(await asArray(filterQuery(db.post.pluck("text"), { search: "news" }, { modifiers })))
+    .toMatchInlineSnapshot(`
     [
       "Latest COVID news.",
       "Good news from China.",
@@ -168,8 +165,8 @@ test("filter by parametrized modifier (search)", async () => {
 })
 
 test("no filter", async () => {
-  await expect(filterQuery(db.post.count(), null)).resolves.toMatchInlineSnapshot(`6`)
-  await expect(filterQuery(db.post.count(), undefined)).resolves.toMatchInlineSnapshot(`6`)
+  expect(await filterQuery(db.post.count(), null)).toMatchInlineSnapshot(`6`)
+  expect(await filterQuery(db.post.count(), undefined)).toMatchInlineSnapshot(`6`)
 })
 
 test("invalid filter type", async () => {

@@ -1,7 +1,8 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { setup } from "../setup"
@@ -26,9 +27,9 @@ class AuthorModel extends Model {
     }
   }
 
-  id?: number
-  name?: string
-  books?: BookModel[]
+  declare id?: number
+  declare name?: string
+  declare books?: BookModel[]
 }
 
 class BookModel extends Model {
@@ -51,9 +52,9 @@ class BookModel extends Model {
     }
   }
 
-  id?: number
-  title?: string
-  authors?: AuthorModel[]
+  declare id?: number
+  declare title?: string
+  declare authors?: AuthorModel[]
 }
 
 const schema = gql`
@@ -124,7 +125,7 @@ test("m2m", async () => {
     { allowRefs: true },
   )
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         books {
@@ -137,23 +138,22 @@ test("m2m", async () => {
         }
       }
     `),
-    {
-      books: [
-        { id: 1, title: "1984", authors: [{ id: 1, name: "George Orwell" }] },
-        {
-          id: 2,
-          title: "Tom Sawyer",
-          authors: [{ id: 2, name: "Mark Twain" }],
-        },
-        {
-          id: 3,
-          title: "Imaginary Book",
-          authors: [
-            { id: 1, name: "George Orwell" },
-            { id: 2, name: "Mark Twain" },
-          ],
-        },
-      ],
-    },
-  )
+  ).toEqual({
+    books: [
+      { id: 1, title: "1984", authors: [{ id: 1, name: "George Orwell" }] },
+      {
+        id: 2,
+        title: "Tom Sawyer",
+        authors: [{ id: 2, name: "Mark Twain" }],
+      },
+      {
+        id: 3,
+        title: "Imaginary Book",
+        authors: [
+          { id: 1, name: "George Orwell" },
+          { id: 2, name: "Mark Twain" },
+        ],
+      },
+    ],
+  })
 })

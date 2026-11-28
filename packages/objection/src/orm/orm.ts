@@ -136,7 +136,7 @@ export const orm: ObjectionOrm = {
   preventSelectAll(query) {
     const { idColumn } = query.modelClass()
     if (!query.has((QueryBuilder as any).SelectSelector)) {
-      query.select(fieldRef(query, typeof idColumn === "string" ? idColumn : idColumn[0]))
+      query.select(fieldRef(query, typeof idColumn === "string" ? idColumn : idColumn[0]!))
     }
     return query
   },

@@ -9,8 +9,8 @@
     "graphql-parse-resolve-info": "^4.13.0"
   },
   "devDependencies": {
-    "@types/node": "^22.10.1",
-    "tsconfig-vite-node": "^1.1.2"
+    "@tsconfig/bun": "^1.0.12",
+    "@types/bun": "^1.4.5"
   },
   "peerDependencies": {
     "graphql": "^16"

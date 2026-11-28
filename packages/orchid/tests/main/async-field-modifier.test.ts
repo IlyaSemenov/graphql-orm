@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { assert, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -97,7 +98,7 @@ test("filter with async modifier", async () => {
     { text: "No tags attached." },
   ])
 
-  assert.deepEqual(
+  expect(
     await client.request(gql`
       {
         posts(filter: { favorite_for_user: 2 }) {
@@ -105,8 +106,7 @@ test("filter with async modifier", async () => {
         }
       }
     `),
-    {
-      posts: [{ text: "Elon Musk marries again." }],
-    },
-  )
+  ).toEqual({
+    posts: [{ text: "Elon Musk marries again." }],
+  })
 })

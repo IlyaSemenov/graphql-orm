@@ -1,6 +1,7 @@
+import { expect, test } from "bun:test"
+
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
-import { expect, test } from "vitest"
 
 import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
@@ -178,9 +179,9 @@ test.each([
   const first = await getPage(scenario, 2)
   const second = await getPage(scenario, 2, first.cursor)
 
-  expect(pageIds(first)).toEqual(firstIds)
+  expect(pageIds(first)).toEqual([...firstIds])
   expect(first.cursor).toEqual(expect.any(String))
-  expect(pageIds(second)).toEqual(secondIds)
+  expect(pageIds(second)).toEqual([...secondIds])
   expect(second.cursor).toBeNull()
 })
 

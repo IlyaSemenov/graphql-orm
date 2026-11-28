@@ -1,9 +1,9 @@
+import { afterAll, afterEach, beforeEach } from "bun:test"
 import { env } from "node:process"
 
 import type { OrmTableThunks } from "orchid-orm"
 import { createBaseTable, testTransaction } from "orchid-orm"
 import { orchidORM } from "orchid-orm/postgres-js"
-import { afterAll, afterEach, beforeEach } from "vitest"
 
 export const BaseTable = createBaseTable()
 
