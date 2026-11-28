@@ -28,12 +28,7 @@ Do not catalog files or restate information evident from their names and locatio
 
 ## Changesets
 
-- Add one `.changeset/*.md` file for each independently releasable user-visible change to `objection-graphql-resolver` or `orchid-graphql`.
-- Include every affected public package in the changeset frontmatter.
-- Do not add changesets for internal refactors, maintenance, tests, or documentation changes that do not require a package release.
-- Choose the SemVer bump from the public contract: `patch` for backward-compatible fixes, `minor` for backward-compatible functionality, and `major` for breaking changes.
-- Write one or two sentences for package users that describe the observable change or new capability without implementation details or rationale.
-- Do not edit package versions or `CHANGELOG.md` files by hand, and do not run `changeset version`, `changeset publish`, or the `release` script; the maintainer releases pending changesets.
+- Add changesets as [.changeset/README.md](.changeset/README.md) describes.
 
 ## Checks
 
