@@ -50,6 +50,7 @@ Do not catalog files or restate information evident from their names and locatio
 ## Changesets
 
 - Add changesets as [.changeset/README.md](.changeset/README.md) describes.
+- Do not start a commit subject with `Release `: the test workflow skips such commits as release commits.
 
 ## Tests
 
