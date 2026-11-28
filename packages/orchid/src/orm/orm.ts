@@ -78,8 +78,8 @@ export const orm: OrchidOrm = {
     }
   },
 
-  setQueryPageResult(query, get_page) {
-    return query.transform(nodes => get_page(nodes as any))
+  setQueryPageResult(query, getPage) {
+    return query.transform(nodes => getPage(nodes as any))
   },
 
   modifySubqueryPagination(subquery) {

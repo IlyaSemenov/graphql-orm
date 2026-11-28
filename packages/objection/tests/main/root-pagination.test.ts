@@ -67,9 +67,9 @@ test("root pagination", async () => {
     { name: "Charlie" },
   ])
 
-  function testUsers(name: string, response: any, users: any[], must_have_cursor: boolean) {
+  function testUsers(name: string, response: any, users: any[], mustHaveCursor: boolean) {
     const { cursor, nodes } = response.users
-    if (must_have_cursor) {
+    if (mustHaveCursor) {
       expect(cursor, `${name}: has cursor`).toBeTruthy()
     } else {
       expect(cursor, `${name}: has no cursor`).toBeFalsy()
@@ -94,7 +94,7 @@ test("root pagination", async () => {
     true,
   )
 
-  const take_1_cursor = testUsers(
+  const take1Cursor = testUsers(
     "take 1",
     await client.request(gql`
       {
@@ -110,7 +110,7 @@ test("root pagination", async () => {
     true,
   )
 
-  const take_2_more_after_1_cursor = testUsers(
+  const take2MoreAfter1Cursor = testUsers(
     "take 2 more after 1",
     await client.request(
       gql`
@@ -125,7 +125,7 @@ test("root pagination", async () => {
         }
       `,
       {
-        cursor: take_1_cursor,
+        cursor: take1Cursor,
       },
     ),
     [
@@ -150,7 +150,7 @@ test("root pagination", async () => {
         }
       `,
       {
-        cursor: take_2_more_after_1_cursor,
+        cursor: take2MoreAfter1Cursor,
       },
     ),
     [{ name: "Charlie", id: 2 }],

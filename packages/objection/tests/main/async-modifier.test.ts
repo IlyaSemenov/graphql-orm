@@ -20,13 +20,13 @@ class PostModel extends Model {
   static tableName = "post"
 
   static modifiers = {
-    favorite_for_user(query: QueryBuilder<PostModel>, user_id: number) {
+    favorite_for_user(query: QueryBuilder<PostModel>, userId: number) {
       query.runBefore(async function () {
-        const { favorite_tag } = await UserModel.query(this.context().transaction)
-          .findById(user_id)
+        const { favorite_tag: favoriteTag } = await UserModel.query(this.context().transaction)
+          .findById(userId)
           .throwIfNotFound()
           .castTo<PostModel & { favorite_tag: string }>()
-        this.where("tag", favorite_tag)
+        this.where("tag", favoriteTag)
       })
     },
   }

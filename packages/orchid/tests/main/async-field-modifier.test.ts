@@ -60,9 +60,9 @@ const schema = gql`
 const graph = r.graph({
   Post: r.table(db.post, {
     modifiers: {
-      favorite_for_user(query, user_id: number) {
+      favorite_for_user(query, userId: number) {
         return query.beforeQuery(async query => {
-          const tag = await db.user.find(user_id).get("favorite_tag")
+          const tag = await db.user.find(userId).get("favorite_tag")
           // beforeQuery doesn't support returning a new query, update it in-place
           query.q = query.where({ tag }).q
         })
