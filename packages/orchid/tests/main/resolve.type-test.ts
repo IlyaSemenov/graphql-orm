@@ -1,0 +1,68 @@
+import { expectTypeOf, test } from "bun:test"
+
+import * as r from "orchid-graphql"
+import { createBaseTable } from "orchid-orm"
+import { orchidORM } from "orchid-orm/postgres-js"
+
+const BaseTable = createBaseTable()
+
+class PostTable extends BaseTable {
+  readonly table = "post"
+
+  columns = this.setColumns(t => ({
+    id: t.serial().primaryKey(),
+    text: t.text(),
+  }))
+}
+
+const db = orchidORM(
+  {},
+  {
+    post: PostTable,
+  },
+)
+
+// Similar to db.post, but not necessary so.
+interface Post {
+  id: number
+  text: number
+  excerpt: string
+  tags: string[]
+}
+
+const graph = r.graph({
+  Post: r.table(db.post),
+})
+
+const ctx = 0 as any
+
+test("valid query type", () => {
+  expectTypeOf(graph.resolve(db.post, ctx)).toEqualTypeOf<Promise<unknown>>()
+  expectTypeOf(graph.resolve<Post[]>(db.post.all(), ctx)).toEqualTypeOf<Promise<Post[]>>()
+  expectTypeOf(graph.resolve<Post[]>(db.post.where({ text: "foo" }), ctx)).toEqualTypeOf<
+    Promise<Post[]>
+  >()
+  expectTypeOf(graph.resolve<Post>(db.post.find(1), ctx)).toEqualTypeOf<Promise<Post>>()
+  expectTypeOf(graph.resolve<Post | undefined>(db.post.findOptional(1), ctx)).toEqualTypeOf<
+    Promise<Post | undefined>
+  >()
+})
+
+test("invalid query type", () => {
+  // @ts-expect-error all() query should not be allowed for Post return type
+  void graph.resolve<Post>(db.post.all(), ctx)
+  // @ts-expect-error count() query should not be allowed for Post return type
+  void graph.resolve<Post>(db.post.count(), ctx)
+  // @ts-expect-error get() query should not be allowed for Post return type
+  void graph.resolve<Post>(db.post.get("text"), ctx)
+  // @ts-expect-error findOptional() query should not be allowed for Post return type
+  void graph.resolve<Post>(db.post.findOptional(1), ctx)
+  // @ts-expect-error find(1) query should not be allowed for Post[] return type
+  void graph.resolve<Post[]>(db.post.find(1), ctx)
+})
+
+test("query type inference", () => {
+  void ((): Promise<Post> => graph.resolve(db.post.find(1), ctx))
+  // @ts-expect-error find(1) query should not be allowed for Post[] return type
+  void ((): Promise<Post[]> => graph.resolve(db.post.find(1), ctx))
+})

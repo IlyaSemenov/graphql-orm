@@ -57,7 +57,7 @@ Do not catalog files or restate information evident from their names and locatio
   Objection tests use in-memory SQLite; Orchid tests need PostgreSQL at `DATABASE_URL`.
 - Cover a change to `packages/base` in the tests of both ORM packages, under the same test file name where the feature exists in both.
 - Put a test that reproduces a reported issue in `tests/regressions/issue-<number>-<summary>.test.ts`.
-- Name runtime tests `*.test.ts`; Orchid type tests of inferred public types are `typetests/*.tst.ts`.
+- Name runtime tests `*.test.ts` and compile-only type tests `*.type-test.ts`, which the `types` script checks.
 - Add a `describe` block where the file gives a reason for it: several APIs or behaviors in one file, or a fixture that belongs to some cases but not all.
   Name such a block after what it covers and keep its fixtures inside it.
 - Distinguish several same-kind values by role rather than by order.
@@ -67,6 +67,6 @@ Do not catalog files or restate information evident from their names and locatio
 
 ## Checks
 
-- Run the affected package's `types` script when types or TypeScript configuration change; in the Orchid package, it also runs the type tests of its inferred public types.
+- Run the affected package's `types` script when types or TypeScript configuration change.
 - Run the affected package's `test` script when behavior changes.
 - Run the affected package's `build` script when package exports, declarations, or supported runtimes change.

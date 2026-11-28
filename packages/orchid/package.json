@@ -34,7 +34,7 @@
     "dev": "bun --watch playground/readme.sample.ts",
     "build": "tsdown",
     "test": "bun test",
-    "types": "bun check && bun check -p tests && tstyche --target 6.0.3",
+    "types": "bun check && bun check -p tests",
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
@@ -49,8 +49,7 @@
     "graphql-request": "^6.0.0",
     "graphql-tag": "^2.12.6",
     "orchid-orm": "~1.78.5",
-    "postgres": "^3.4.9",
-    "tstyche": "^4.3.0"
+    "postgres": "^3.4.9"
   },
   "peerDependencies": {
     "graphql": "^16",
