@@ -10,8 +10,8 @@
     "directory": "packages/orchid"
   },
   "files": [
-    "dist",
-    "src"
+    "README.md",
+    "dist"
   ],
   "type": "module",
   "sideEffects": false,

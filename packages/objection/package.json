@@ -10,8 +10,8 @@
     "directory": "packages/objection"
   },
   "files": [
-    "dist",
-    "src"
+    "README.md",
+    "dist"
   ],
   "type": "module",
   "sideEffects": false,
