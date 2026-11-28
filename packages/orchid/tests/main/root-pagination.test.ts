@@ -33,7 +33,7 @@ const schema = gql`
   }
 
   type UserPage {
-    nodes: [User!]!
+    nodes(visibleOnly: Boolean = true): [User!]!
     cursor: ID
   }
 
@@ -50,7 +50,10 @@ const schema = gql`
 `
 
 const graph = r.graph({
-  User: r.table(db.user),
+  User: r.table(db.user, {
+    modify: (query, { tree }) =>
+      tree.args.visibleOnly ? query.whereNot({ name: "Hidden" }) : query,
+  }),
 })
 
 const resolvers: Resolvers = {
@@ -90,6 +93,7 @@ await db.user.createMany([
   { id: 2, name: "Charlie" },
   { id: 3, name: "Bob" },
   { id: 4, name: "Charlie" },
+  { id: 5, name: "Hidden" },
 ])
 
 function testUsers(name: string, response: any, users: any[], mustHaveCursor: boolean) {
@@ -601,4 +605,19 @@ test("users_by_name_reverse", async () => {
     [{ name: "Charlie" }, { name: "Charlie" }, { name: "Bob" }, { name: "Alice" }],
     false,
   )
+})
+
+test("cursor-only pages use the same visible rows as pages with nodes", async () => {
+  const page = gql`
+    query users($cursor: ID) {
+      users: users_by_name(cursor: $cursor, take: 2) {
+        cursor
+      }
+    }
+  `
+  const first = await client.request<{ users: { cursor: string } }>(page)
+  expect(first.users.cursor).toEqual(expect.any(String))
+  expect(await client.request(page, { cursor: first.users.cursor })).toEqual({
+    users: { cursor: null },
+  })
 })

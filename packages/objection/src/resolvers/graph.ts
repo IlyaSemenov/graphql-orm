@@ -27,8 +27,16 @@ class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrmTypes, C
 
   override resolve<Query extends AnyQueryBuilder>(
     query: Query,
+    options: GraphResolveOptions<Context, undefined>,
+  ): Promise<Query["ResultType"]>
+  override resolve<Query extends AnyQueryBuilder>(
+    query: Query,
     options: GraphResolveOptions<Context>,
-  ): Promise<Query["ResultType"]> {
+  ): Promise<Query["ResultType"] | undefined>
+  override resolve<Query extends AnyQueryBuilder>(
+    query: Query,
+    options: GraphResolveOptions<Context>,
+  ): Promise<Query["ResultType"] | undefined> {
     return super.resolve(query, options)
   }
 

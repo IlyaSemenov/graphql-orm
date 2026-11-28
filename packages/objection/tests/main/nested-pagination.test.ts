@@ -423,4 +423,24 @@ test("nested pagination", async () => {
       },
     }
   `)
+
+  const page = gql`
+    query userPosts($withNodes: Boolean!) {
+      user(id: 1) {
+        posts {
+          nodes @include(if: $withNodes) {
+            id
+          }
+          cursor
+        }
+      }
+    }
+  `
+  const { user } = await client.request<{ user: { posts: { cursor: string } } }>(page, {
+    withNodes: true,
+  })
+  expect(user.posts.cursor).toEqual(expect.any(String))
+  expect(await client.request(page, { withNodes: false })).toEqual({
+    user: { posts: { cursor: user.posts.cursor } },
+  })
 })

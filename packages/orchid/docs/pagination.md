@@ -46,11 +46,12 @@ query posts($cursor: String) {
 }
 ```
 
+You can request just `cursor` to check for another page.
 The last page returns `cursor: null`.
 Do not register the page type in the graph: the graph resolves its `nodes` with the resolver of `Post`.
 
 ::: warning Currently broken
-A query fails when it selects `nodes` under an alias, such as `items: nodes { id }`, or selects only `cursor` without `nodes`.
+A query fails when it selects `nodes` under an alias, such as `items: nodes { id }`.
 :::
 
 ## Order the pages

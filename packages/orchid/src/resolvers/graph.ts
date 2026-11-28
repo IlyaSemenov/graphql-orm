@@ -12,6 +12,17 @@ export function createGraphResolver<Context = unknown>(
   return new OrchidGraphResolver<Context>(types, options)
 }
 
+/** An Orchid query whose cardinality matches the expected GraphQL result. */
+type OrchidResolveQuery<T> = Query & {
+  returnType: unknown extends T
+    ? any
+    : T extends unknown[]
+      ? undefined | "all"
+      : T extends undefined
+        ? "one"
+        : "oneOrThrow"
+}
+
 class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrmTypes, Context> {
   constructor(
     public readonly types: Record<string, TableResolver<OrchidOrmTypes, Context>>,
@@ -21,17 +32,17 @@ class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrmTypes, Context
   }
 
   override resolve<T>(
-    query: Query & {
-      returnType: unknown extends T
-        ? any
-        : T extends unknown[]
-          ? undefined | "all"
-          : T extends undefined
-            ? "one"
-            : "oneOrThrow"
-    },
+    query: OrchidResolveQuery<T>,
+    options: GraphResolveOptions<Context, undefined>,
+  ): Promise<T>
+  override resolve<T>(
+    query: OrchidResolveQuery<T>,
     options: GraphResolveOptions<Context>,
-  ): Promise<T> {
+  ): Promise<T | undefined>
+  override resolve<T>(
+    query: OrchidResolveQuery<T>,
+    options: GraphResolveOptions<Context>,
+  ): Promise<T | undefined> {
     return super.resolve(query, options)
   }
 }

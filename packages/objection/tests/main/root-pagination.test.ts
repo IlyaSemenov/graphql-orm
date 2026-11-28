@@ -21,7 +21,7 @@ const schema = gql`
   }
 
   type UserPage {
-    nodes: [User!]!
+    nodes(visibleOnly: Boolean = true): [User!]!
     cursor: ID
   }
 
@@ -32,7 +32,9 @@ const schema = gql`
 `
 
 const graph = r.graph({
-  User: r.model(UserModel),
+  User: r.model(UserModel, {
+    modify: (query, { tree }) => (tree.args.visibleOnly ? query.whereNot("name", "Hidden") : query),
+  }),
 })
 
 const resolvers: Resolvers = {
@@ -59,14 +61,15 @@ await knex.schema.createTable("user", table => {
   table.string("name").notNullable()
 })
 
-test("root pagination", async () => {
-  await UserModel.query().insertGraph([
-    { name: "Alice" },
-    { name: "Charlie" },
-    { name: "Bob" },
-    { name: "Charlie" },
-  ])
+await UserModel.query().insertGraph([
+  { name: "Alice" },
+  { name: "Charlie" },
+  { name: "Bob" },
+  { name: "Charlie" },
+  { name: "Hidden" },
+])
 
+test("root pagination", async () => {
   function testUsers(name: string, response: any, users: any[], mustHaveCursor: boolean) {
     const { cursor, nodes } = response.users
     if (mustHaveCursor) {
@@ -194,4 +197,19 @@ test("root pagination", async () => {
     [{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }, { name: "Charlie" }],
     false,
   )
+})
+
+test("cursor-only pages use the same visible rows as pages with nodes", async () => {
+  const page = gql`
+    query users($cursor: ID) {
+      users(cursor: $cursor, take: 2) {
+        cursor
+      }
+    }
+  `
+  const first = await client.request<{ users: { cursor: string } }>(page)
+  expect(first.users.cursor).toEqual(expect.any(String))
+  expect(await client.request(page, { cursor: first.users.cursor })).toEqual({
+    users: { cursor: null },
+  })
 })

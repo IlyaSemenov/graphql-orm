@@ -32,3 +32,9 @@ test("resolve preserves the query result type", () => {
     Promise<PostModel | undefined>
   >()
 })
+
+test("an unselected path can return undefined", () => {
+  expectTypeOf(graph.resolve(PostModel.query(), { ...ctx, path: ["posts"] })).toEqualTypeOf<
+    Promise<PostModel[] | undefined>
+  >()
+})

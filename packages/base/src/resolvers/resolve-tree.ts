@@ -1,0 +1,71 @@
+import type { GraphQLSchema } from "graphql"
+import { getNamedType, isInterfaceType, isObjectType } from "graphql"
+import type { ResolveTree } from "graphql-parse-resolve-info"
+
+/** The GraphQL type of a selection, which the resolver treats as a single object type at each level. */
+export function getSelectionType(tree: ResolveTree): string {
+  return Object.keys(tree.fieldsByTypeName)[0]!
+}
+
+/** Match both names because another field can use the requested field name as its alias. */
+function findSelectedField(tree: ResolveTree, field: string): ResolveTree | undefined {
+  const selected = tree.fieldsByTypeName[getSelectionType(tree)]?.[field]
+  return selected?.name === field ? selected : undefined
+}
+
+/** The requested subtree at a response path, or undefined if the client omitted it. */
+export function findSubtree(tree: ResolveTree, path: string[] = []): ResolveTree | undefined {
+  for (const field of path) {
+    const selected = findSelectedField(tree, field)
+    if (!selected) return undefined
+    tree = selected
+  }
+  return tree
+}
+
+/** The node selection used to apply the row resolver even when the client requests only page metadata. */
+export function getPageNodeTree(
+  tree: ResolveTree,
+  path: string[],
+  schema: GraphQLSchema,
+): ResolveTree {
+  for (const field of path) {
+    const type = getSelectionType(tree)
+    const selected = findSelectedField(tree, field)
+    if (selected) {
+      tree = selected
+    } else {
+      // Treating an aliased selection as absent would silently discard the requested node fields.
+      const fields = tree.fieldsByTypeName[type]!
+      if (Object.values(fields).some(selection => selection.name === field)) {
+        throw new Error(`Paginating an aliased field ${type}.${field} is not supported.`)
+      }
+      tree = createEmptyFieldSelection(schema, type, field)
+    }
+  }
+  return tree
+}
+
+/** Build an empty selection of the declared field type so its row restrictions still apply to cursor-only pages. */
+function createEmptyFieldSelection(
+  schema: GraphQLSchema,
+  type: string,
+  field: string,
+): ResolveTree {
+  const parent = schema.getType(type)
+  const definition = (isObjectType(parent) || isInterfaceType(parent)) && parent.getFields()[field]
+  if (!definition) {
+    throw new Error(`Unknown pagination field ${type}.${field}.`)
+  }
+  return {
+    name: field,
+    alias: field,
+    // Row modifiers see the same schema defaults as when the client selects the field without arguments.
+    args: Object.fromEntries(
+      definition.args
+        .filter(arg => arg.defaultValue !== undefined)
+        .map(arg => [arg.name, arg.defaultValue]),
+    ) as ResolveTree["args"],
+    fieldsByTypeName: { [getNamedType(definition.type).name]: {} },
+  }
+}

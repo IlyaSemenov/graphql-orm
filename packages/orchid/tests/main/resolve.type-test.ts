@@ -59,6 +59,12 @@ test("valid query type", () => {
   >()
 })
 
+test("an unselected path can return undefined", () => {
+  expectTypeOf(graph.resolve<Post>(db.post.find(1), { ...ctx, path: ["post"] })).toEqualTypeOf<
+    Promise<Post | undefined>
+  >()
+})
+
 test("invalid query type", () => {
   // @ts-expect-error all() query should not be allowed for Post return type
   void graph.resolve<Post>(db.post.all(), ctx)

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { expect, mock, test } from "bun:test"
 
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
@@ -50,11 +50,13 @@ const graph = r.graph({
   User: r.table(db.user),
 })
 
+const onUserQuery = mock(() => {})
+
 const resolvers: Resolvers = {
   Query: {},
   Mutation: {
     async login(_parent, args, context, info) {
-      const user = await graph.resolve(db.user.find(args.id), {
+      const user = await graph.resolve(db.user.find(args.id).beforeQuery(onUserQuery), {
         context,
         info,
         path: ["user"],
@@ -83,7 +85,8 @@ test("root query sub-field", async () => {
     `),
   ).toEqual({ login: { token: "xyzzy", user: { name: "Alice" } } })
 
-  // Regression: should not crash when diving to non-requested subfield
+  expect(onUserQuery).toHaveBeenCalledTimes(1)
+  onUserQuery.mockClear()
   expect(
     await client.request(gql`
       mutation {
@@ -93,4 +96,14 @@ test("root query sub-field", async () => {
       }
     `),
   ).toEqual({ login: { token: "xyzzy" } })
+  expect(
+    await client.request(gql`
+      mutation {
+        login(id: 1) {
+          user: token
+        }
+      }
+    `),
+  ).toEqual({ login: { user: "xyzzy" } })
+  expect(onUserQuery).not.toHaveBeenCalled()
 })
