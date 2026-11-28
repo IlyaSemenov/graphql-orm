@@ -5,12 +5,17 @@
   "license": "MIT",
   "author": "Ilya Semenov",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./docs/*": "./docs/*.ts"
+  },
   "dependencies": {
     "graphql-parse-resolve-info": "^4.13.0"
   },
   "devDependencies": {
     "@tsconfig/bun": "^1.0.12",
-    "@types/bun": "^1.4.5"
+    "@types/bun": "^1.4.5",
+    "vitepress": "^1.6.4"
   },
   "peerDependencies": {
     "graphql": "^16"

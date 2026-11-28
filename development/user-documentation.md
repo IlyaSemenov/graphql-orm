@@ -1,6 +1,11 @@
 # User documentation
 
-How to write the user documentation of the packages in their `README.md` and `docs/` files.
+How to write the user documentation of the packages: the `README.md` of each package and its VitePress site in its `docs/`.
+
+## Site
+
+- Keep `README.md` short and link to the site.
+- Add every new page to the sidebar: a page that both packages share in `packages/base/docs/config.ts`, and a page of one package to `ormPages` in its `docs/.vitepress/config.ts`.
 
 ## Content
 

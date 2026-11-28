@@ -2,6 +2,8 @@
 
 Monorepo for helper libraries to resolve GraphQL queries with ORM tables and relations.
 
+See the [documentation](https://ilyasemenov.github.io/graphql-orm/).
+
 Packages and the respective supported ORMs:
 
 - [objection-graphql-resolver](packages/objection) — for [Objection.js](https://vincit.github.io/objection.js/).

@@ -4,7 +4,7 @@
 
 This monorepo contains helper libraries for resolving GraphQL queries through Objection.js and Orchid ORM.
 
-Read the affected package's `README.md` and `docs/` completely before changing its public API, behavior, supported runtimes, or user documentation.
+Before changing a package's public API, behavior, supported runtimes, or user documentation, read the pages of its documentation site in its `docs/` that the change affects.
 
 Read the relevant guide in [development/](development/README.md) before starting:
 
@@ -35,9 +35,10 @@ Do not catalog files or restate information evident from their names and locatio
 
 ## Documentation
 
-- Write public README and JSDoc text for package users who do not know the implementation.
+- Update the affected site pages together with a change to the public API or behavior.
+- Write public documentation and JSDoc text for package users who do not know the implementation.
 - When a change makes an existing statement false, fix that statement rather than add an explanation next to it.
-- Keep the main sample of a package README in sync with the package's `playground/readme.sample.ts` and `tests/main/readme-sample.test.ts`.
+- Keep the main sample of a package README in sync with the package's `playground/readme.sample.ts` and `tests/main/readme-sample.test.ts`, and its client query with the one in `docs/getting-started.md`.
 - Add JSDoc to every exported declaration and to internal helpers whose contract, inputs, output, or failure behavior is not obvious.
 - Add inline comments beside every non-obvious invariant, algorithmic choice, safety constraint, and intentionally limited behavior.
 - Update nearby JSDoc and inline comments whenever the documented code changes, and remove comments that no longer apply.
@@ -71,3 +72,4 @@ Do not catalog files or restate information evident from their names and locatio
 - Run the affected package's `types` script when types or TypeScript configuration change.
 - Run the affected package's `test` script when behavior changes.
 - Run the affected package's `build` script when package exports, declarations, or supported runtimes change.
+- Run the root `docs:build` script when site pages or the VitePress configuration change.

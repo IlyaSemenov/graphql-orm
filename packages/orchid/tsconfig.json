@@ -9,5 +9,5 @@
       "graphql-orm": ["../base/src"]
     }
   },
-  "include": ["src/**/*.ts", "*.ts"]
+  "include": ["src/**/*.ts", "*.ts", "docs/.vitepress/**/*.ts"]
 }

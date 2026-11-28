@@ -2,7 +2,7 @@
   "name": "orchid-graphql",
   "version": "2.0.0",
   "description": "orchid-orm plugin: resolve GraphQL query with Orchid ORM",
-  "homepage": "https://github.com/IlyaSemenov/graphql-orm/tree/main/packages/orchid#readme",
+  "homepage": "https://ilyasemenov.github.io/graphql-orm/orchid/",
   "bugs": "https://github.com/IlyaSemenov/graphql-orm/issues",
   "license": "MIT",
   "author": "Ilya Semenov",
@@ -33,6 +33,9 @@
   "scripts": {
     "dev": "bun --watch playground/readme.sample.ts",
     "build": "tsdown",
+    "docs:build": "vitepress build docs",
+    "docs:dev": "vitepress dev docs",
+    "docs:preview": "vitepress preview docs",
     "test": "bun test",
     "types": "bun check && bun check -p tests",
     "prepublishOnly": "bun run build"
@@ -49,7 +52,8 @@
     "graphql-request": "^7.4.0",
     "graphql-tag": "^2.12.7",
     "orchid-orm": "~1.78.63",
-    "postgres": "^4.1.1"
+    "postgres": "^4.1.1",
+    "vitepress": "^1.6.4"
   },
   "peerDependencies": {
     "graphql": "^16",
