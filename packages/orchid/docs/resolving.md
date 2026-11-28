@@ -20,6 +20,7 @@ const resolvers = {
 ```
 
 The graph keeps everything the query already has, such as conditions, order, and limits, and adds the columns and relations that the client selected.
+For fields that return a count or a column value, return the Orchid query directly from the resolver.
 
 When TypeScript does not get the result type from the context, such as the return type of your resolver, pass it to `graph.resolve`:
 

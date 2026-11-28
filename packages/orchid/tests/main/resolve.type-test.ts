@@ -83,9 +83,20 @@ test("invalid query type", () => {
 })
 
 test("query type inference", () => {
+  expectTypeOf(graph.resolve(db.post.find(1), ctx)).toEqualTypeOf<Promise<unknown>>()
+  expectTypeOf(graph.resolve(db.post.findOptional(1), ctx)).toEqualTypeOf<Promise<unknown>>()
   void ((): Promise<Post> => graph.resolve(db.post.find(1), ctx))
   // @ts-expect-error find(1) query should not be allowed for Post[] return type
   void ((): Promise<Post[]> => graph.resolve(db.post.find(1), ctx))
+})
+
+test("only row queries can be resolved without an expected result type", () => {
+  // @ts-expect-error count returns a number
+  void graph.resolve(db.post.count(), ctx)
+  // @ts-expect-error get returns a single column value
+  void graph.resolve(db.post.get("text"), ctx)
+  // @ts-expect-error pluck returns a list of column values
+  void graph.resolve(db.post.pluck("text"), ctx)
 })
 
 test("resolvePage returns a transformed query", () => {

@@ -15,7 +15,7 @@ export function createGraphResolver<Context = unknown>(
 /** An Orchid query whose cardinality matches the expected GraphQL result. */
 type OrchidResolveQuery<T> = Query & {
   returnType: unknown extends T
-    ? any
+    ? undefined | "all" | "one" | "oneOrThrow"
     : T extends unknown[]
       ? undefined | "all"
       : T extends undefined
