@@ -2,6 +2,8 @@
   "name": "orchid-graphql",
   "version": "2.0.0",
   "description": "orchid-orm plugin: resolve GraphQL query with Orchid ORM",
+  "homepage": "https://github.com/IlyaSemenov/graphql-orm/tree/main/packages/orchid#readme",
+  "bugs": "https://github.com/IlyaSemenov/graphql-orm/issues",
   "license": "MIT",
   "author": "Ilya Semenov",
   "repository": {
