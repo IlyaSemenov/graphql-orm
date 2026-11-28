@@ -21,8 +21,8 @@
     "@ilyasemenov/eslint-config": "^1.4.2",
     "@typescript/native": "npm:typescript@~7.0.2",
     "eslint": "^9.35.0",
-    "publint": "^0.3.22",
-    "tsdown": "^0.22.14",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.7",
     "typescript": "~6.0.3"
   }
 }
