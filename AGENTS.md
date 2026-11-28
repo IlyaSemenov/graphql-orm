@@ -18,21 +18,52 @@ Do not catalog files or restate information evident from their names and locatio
 - Keep shared ORM-independent logic in `packages/base`.
 - Keep ORM-specific integrations in their respective `packages/objection` and `packages/orchid` packages.
 - Keep production code inside each package's `src/` directory.
+- Name a directory of one concept in the singular, such as `filter/`, and a directory of like items in the plural, such as `resolvers/`.
 - Keep each package's `src/index.ts` limited to explicit public exports.
+- Export from `src/index.ts` every type that the inferred types of public values reference, so that the declarations of a consumer module can name them.
 - Treat public package exports, supported Node.js versions, and ESM/CommonJS availability as public contracts.
+
+## Design
+
+- With every change, look for refactorings that reduce the complexity of the code it touches, such as duplicated logic or a concept spread over several modules.
+  Make those that ease the change, and propose the others in the final report, listed apart from its fixes.
+- Give a domain rule or contract a function of its own at its first use, such as how a cursor is encoded or which values a filter operator accepts, so that the next use finds it; move such a function to a module of its own when several modules use it.
+  Do not extract code that only looks alike.
+- Move logic that both ORM packages repeat into `packages/base`.
+- Split a module when it holds several distinct concepts that read better apart.
+- Before adding a helper, search for an existing one that does the same.
 
 ## Documentation
 
 - Write public README and JSDoc text for package users who do not know the implementation.
-- Do not document obvious or implied defaults.
+- When a change makes an existing statement false, fix that statement rather than add an explanation next to it.
+- Keep the main sample of a package README in sync with the package's `playground/readme.sample.ts` and `tests/main/readme-sample.test.ts`.
+- Add JSDoc to every exported declaration and to internal helpers whose contract, inputs, output, or failure behavior is not obvious.
+- Add inline comments beside every non-obvious invariant, algorithmic choice, safety constraint, and intentionally limited behavior.
+- Update nearby JSDoc and inline comments whenever the documented code changes, and remove comments that no longer apply.
+- Do not narrate self-evident syntax or restate what a name already communicates.
 - Describe a default only when readers need it to make a decision or avoid surprising behavior.
-- Use One Sentence Per Line for connected prose.
-- Keep semantically connected explanations as prose paragraphs.
-- Use lists for separate assertions instead of presenting them as prose paragraphs.
+- Use One Sentence Per Line for connected prose, including JSDoc and code comments: do not wrap a sentence across lines.
+- Keep semantically connected explanations as prose paragraphs, and use lists for separate assertions.
+- Link a file of another repository by a tag or a commit, such as of the version you checked, never by a branch such as `main`, whose file changes.
 
 ## Changesets
 
 - Add changesets as [.changeset/README.md](.changeset/README.md) describes.
+
+## Tests
+
+- Test behavior through the public ORM packages: their `tests/` import the package by name and run GraphQL queries against a database.
+  Objection tests use in-memory SQLite; Orchid tests need PostgreSQL at `DATABASE_URL`.
+- Cover a change to `packages/base` in the tests of both ORM packages, under the same test file name where the feature exists in both.
+- Put a test that reproduces a reported issue in `tests/regressions/issue-<number>-<summary>.test.ts`.
+- Name runtime tests `*.test.ts`; Orchid type tests of inferred public types are `typetests/*.tst.ts`.
+- Add a `describe` block where the file gives a reason for it: several APIs or behaviors in one file, or a fixture that belongs to some cases but not all.
+  Name such a block after what it covers and keep its fixtures inside it.
+- Distinguish several same-kind values by role rather than by order.
+  When values differ only by order, number them with digits instead of ordinal words.
+- Keep tests deterministic so a failure repeats on every run.
+  Generate random inputs from an explicit seed and print the seed in failure messages so the failing input can be replayed.
 
 ## Checks
 
