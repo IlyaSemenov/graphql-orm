@@ -16,7 +16,7 @@ export interface TableResolverOptions<Orm extends OrmTypes, Context> {
   fields?: Record<string, SimpleFieldResolver<Orm, Context>>
   modifiers?: Record<string, TableFilterModifier<Orm, Context>>
   modify?: TableResolveModifier<Orm, Context>
-  transform?(instance: any, context: any): void | PromiseLike<void>
+  transform?(instance: any, context: TableResolveContext<Orm, Context>): void | PromiseLike<void>
 }
 
 export type SimpleFieldResolver<Orm extends OrmTypes, Context> =

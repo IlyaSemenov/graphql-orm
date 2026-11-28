@@ -42,6 +42,10 @@ const graph = r.graph<Context>({
       expectTypeOf(context).toEqualTypeOf<Context>()
       return query.where({ id: context.postId })
     },
+    transform(_instance, { context, type }) {
+      expectTypeOf(context).toEqualTypeOf<Context>()
+      expectTypeOf(type).toEqualTypeOf<string>()
+    },
   }),
 })
 

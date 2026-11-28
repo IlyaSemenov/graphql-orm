@@ -108,3 +108,5 @@ const graph = r.graph<Context>({
   Post: r.table(db.post),
 })
 ```
+
+In the `transform` callback of `r.table`, use `transform(instance, { context })` to access that GraphQL context.
