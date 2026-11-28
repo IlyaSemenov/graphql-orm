@@ -5,35 +5,35 @@ import { expect, test } from "vitest"
 import { BaseTable, createDb } from "../setup"
 
 class UserTable extends BaseTable {
-	readonly table = "user"
+  readonly table = "user"
 
-	columns = this.setColumns(t => ({
-		id: t.identity().primaryKey(),
-		name: t.text(),
-	}))
+  columns = this.setColumns(t => ({
+    id: t.identity().primaryKey(),
+    name: t.text(),
+  }))
 
-	relations = {
-		posts: this.hasMany(() => PostTable, {
-			columns: ["id"],
-			references: ["author_id"],
-		}),
-	}
+  relations = {
+    posts: this.hasMany(() => PostTable, {
+      columns: ["id"],
+      references: ["author_id"],
+    }),
+  }
 }
 
 class PostTable extends BaseTable {
-	readonly table = "post"
+  readonly table = "post"
 
-	columns = this.setColumns(t => ({
-		id: t.identity().primaryKey(),
-		text: t.text(),
-		author_id: t.integer(),
-		is_draft: t.boolean().default(false),
-	}))
+  columns = this.setColumns(t => ({
+    id: t.identity().primaryKey(),
+    text: t.text(),
+    author_id: t.integer(),
+    is_draft: t.boolean().default(false),
+  }))
 }
 
 const db = await createDb({
-	post: PostTable,
-	user: UserTable,
+  post: PostTable,
+  user: UserTable,
 })
 
 await db.$query`
@@ -49,67 +49,59 @@ await db.$query`
   );
 `
 
-await db.user.createMany([
-	{ name: "Alice" },
-	{ name: "Bob" },
-	{ name: "Charlie" },
-])
+await db.user.createMany([{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }])
 
 await db.post.createMany([
-	{ author_id: 1, text: "Oil price rising." },
-	{ author_id: 1, text: "Is communism dead yet?" },
-	{ author_id: 2, text: "Latest COVID news." },
-	{ author_id: 1, text: "Good news from China." },
-	{ author_id: 2, text: "COVID vs Flu?" },
-	{ author_id: 2, text: "This is draft...", is_draft: true },
+  { author_id: 1, text: "Oil price rising." },
+  { author_id: 1, text: "Is communism dead yet?" },
+  { author_id: 2, text: "Latest COVID news." },
+  { author_id: 1, text: "Good news from China." },
+  { author_id: 2, text: "COVID vs Flu?" },
+  { author_id: 2, text: "This is draft...", is_draft: true },
 ])
 
 const modifiers: FilterModifiers = {
-	published: query => query.where({ is_draft: false }),
-	search: (query, term: string) => query.where({ text: { contains: term } }),
+  published: query => query.where({ is_draft: false }),
+  search: (query, term: string) => query.where({ text: { contains: term } }),
 }
 
 async function asArray<T>(query: PromiseLike<T[]>): Promise<T[]> {
-	return [...await query]
+  return [...(await query)]
 }
 
 test("filter by id", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("text"), { author_id: 1 })),
-	).resolves.toMatchInlineSnapshot(`
-		[
-		  "Oil price rising.",
-		  "Is communism dead yet?",
-		  "Good news from China.",
-		]
-	`)
+  await expect(asArray(filterQuery(db.post.pluck("text"), { author_id: 1 }))).resolves
+    .toMatchInlineSnapshot(`
+    [
+      "Oil price rising.",
+      "Is communism dead yet?",
+      "Good news from China.",
+    ]
+  `)
 })
 
 test("filter by is_draft", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("text"), { is_draft: true })),
-	).resolves.toMatchInlineSnapshot(`
-		[
-		  "This is draft...",
-		]
-	`)
+  await expect(asArray(filterQuery(db.post.pluck("text"), { is_draft: true }))).resolves
+    .toMatchInlineSnapshot(`
+    [
+      "This is draft...",
+    ]
+  `)
 })
 
 test("filter by id__in", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("id"), { id__in: [3, 5] })),
-	).resolves.toMatchInlineSnapshot(`
-		[
-		  3,
-		  5,
-		]
-	`)
+  await expect(asArray(filterQuery(db.post.pluck("id"), { id__in: [3, 5] }))).resolves
+    .toMatchInlineSnapshot(`
+    [
+      3,
+      5,
+    ]
+  `)
 })
 
 test("filter by id__lt", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("id"), { id__lt: 3 })),
-	).resolves.toMatchInlineSnapshot(`
+  await expect(asArray(filterQuery(db.post.pluck("id"), { id__lt: 3 }))).resolves
+    .toMatchInlineSnapshot(`
     [
       1,
       2,
@@ -118,9 +110,8 @@ test("filter by id__lt", async () => {
 })
 
 test("filter by id__lte", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("id"), { id__lte: 3 })),
-	).resolves.toMatchInlineSnapshot(`
+  await expect(asArray(filterQuery(db.post.pluck("id"), { id__lte: 3 }))).resolves
+    .toMatchInlineSnapshot(`
     [
       1,
       2,
@@ -130,9 +121,8 @@ test("filter by id__lte", async () => {
 })
 
 test("filter by id__gt", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("id"), { id__gt: 4 })),
-	).resolves.toMatchInlineSnapshot(`
+  await expect(asArray(filterQuery(db.post.pluck("id"), { id__gt: 4 }))).resolves
+    .toMatchInlineSnapshot(`
     [
       5,
       6,
@@ -141,9 +131,8 @@ test("filter by id__gt", async () => {
 })
 
 test("filter by id__gte", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("id"), { id__gte: 4 })),
-	).resolves.toMatchInlineSnapshot(`
+  await expect(asArray(filterQuery(db.post.pluck("id"), { id__gte: 4 }))).resolves
+    .toMatchInlineSnapshot(`
     [
       4,
       5,
@@ -153,9 +142,8 @@ test("filter by id__gte", async () => {
 })
 
 test("filter by text__contains", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("text"), { text__contains: "COVID" })),
-	).resolves.toMatchInlineSnapshot(`
+  await expect(asArray(filterQuery(db.post.pluck("text"), { text__contains: "COVID" }))).resolves
+    .toMatchInlineSnapshot(`
     [
       "Latest COVID news.",
       "COVID vs Flu?",
@@ -164,36 +152,31 @@ test("filter by text__contains", async () => {
 })
 
 test("filter by modifier (published)", async () => {
-	await expect(
-		filterQuery(db.post.count(), { published: true }, { modifiers }),
-	).resolves.toMatchInlineSnapshot(`5`)
+  await expect(
+    filterQuery(db.post.count(), { published: true }, { modifiers }),
+  ).resolves.toMatchInlineSnapshot(`5`)
 })
 
 test("filter by parametrized modifier (search)", async () => {
-	await expect(
-		asArray(filterQuery(db.post.pluck("text"), { search: "news" }, { modifiers })),
-	).resolves.toMatchInlineSnapshot(`
-		[
-		  "Latest COVID news.",
-		  "Good news from China.",
-		]
-	`)
+  await expect(asArray(filterQuery(db.post.pluck("text"), { search: "news" }, { modifiers })))
+    .resolves.toMatchInlineSnapshot(`
+    [
+      "Latest COVID news.",
+      "Good news from China.",
+    ]
+  `)
 })
 
 test("no filter", async () => {
-	await expect(
-		filterQuery(db.post.count(), null),
-	).resolves.toMatchInlineSnapshot(`6`)
-	await expect(
-		filterQuery(db.post.count(), undefined),
-	).resolves.toMatchInlineSnapshot(`6`)
+  await expect(filterQuery(db.post.count(), null)).resolves.toMatchInlineSnapshot(`6`)
+  await expect(filterQuery(db.post.count(), undefined)).resolves.toMatchInlineSnapshot(`6`)
 })
 
 test("invalid filter type", async () => {
-	expect(
-		() => filterQuery(db.post.count(), true as unknown as FilterValue),
-	).toThrowError("Invalid filter")
-	expect(
-		() => filterQuery(db.post.count(), "published" as unknown as FilterValue),
-	).toThrowError("Invalid filter")
+  expect(() => filterQuery(db.post.count(), true as unknown as FilterValue)).toThrowError(
+    "Invalid filter",
+  )
+  expect(() => filterQuery(db.post.count(), "published" as unknown as FilterValue)).toThrowError(
+    "Invalid filter",
+  )
 })

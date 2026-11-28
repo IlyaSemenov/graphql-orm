@@ -88,7 +88,7 @@ const resolvers: ApolloServerOptions<any>["resolvers"] = {
 const knex = Knex({ client: "sqlite3", connection: ":memory:" })
 Model.knex(knex)
 
-await knex.schema.createTable("post", (post) => {
+await knex.schema.createTable("post", post => {
   post.increments("id")
   post.text("text").notNullable()
 })
@@ -215,11 +215,10 @@ To paginate root query, use:
 const resolvers = {
   Query: {
     posts: async (parent, args, context, info) => {
-      return graph.resolvePage(
-        PostModel.query(),
-        r.cursor({ take: 10, fields: ["-id"] }),
-        { context, info },
-      )
+      return graph.resolvePage(PostModel.query(), r.cursor({ take: 10, fields: ["-id"] }), {
+        context,
+        info,
+      })
     },
   },
 }
@@ -301,8 +300,7 @@ const graph = r.graph(
           // (related model must be also registered in this graph resolver)
           author: true,
           // Modify query when this field is resolved
-          preview: query =>
-            query.select(raw("substr(text,1,100) as preview")),
+          preview: query => query.select(raw("substr(text,1,100) as preview")),
           // Same as text: true
           text: r.field(),
           // Custom field resolver
@@ -312,8 +310,7 @@ const graph = r.graph(
           }),
           preview2: r.field({
             // Modify query
-            modify: query =>
-              query.select(raw("substr(text,1,100) as preview2")),
+            modify: query => query.select(raw("substr(text,1,100) as preview2")),
             // Post-process selected value
             transform(
               // Selected value
@@ -339,8 +336,7 @@ const graph = r.graph(
             // Enable filters on -to-many relation
             filters: true,
             // Modify subquery
-            modify: (query, { liked }) =>
-              query.where({ liked }).orderBy("id", "desc"),
+            modify: (query, { liked }) => query.where({ liked }).orderBy("id", "desc"),
             // Post-process selected values, see r.field()
             // transform: ...,
           }),

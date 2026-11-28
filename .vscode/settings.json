@@ -1,21 +1,8 @@
 {
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "explicit",
-		"source.organizeImports": "never"
-	},
-	"editor.formatOnSave": false,
-	"eslint.useFlatConfig": true,
-	"eslint.validate": [
-		"javascript",
-		"typescript",
-		"markdown",
-		"json",
-		"jsonc",
-		"yaml",
-		"toml"
-	],
-	"search.exclude": {
-		"**/node_modules": true,
-		"packages/*/dist": true
-	}
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "search.exclude": {
+    "**/node_modules": true,
+    "packages/*/dist": true
+  }
 }

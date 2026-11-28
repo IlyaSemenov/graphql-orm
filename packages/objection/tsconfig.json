@@ -1,13 +1,13 @@
 {
-	"extends": "tsconfig-vite-node/tsconfig.json",
-	"compilerOptions": {
-		// Using "target": "ESNext" (default coming from tsconfig-vite-node) breaks sqlite.
-		// tests/main/m2m.test.ts: SQLITE_CONSTRAINT: NOT NULL constraint failed
-		"target": "ES2021",
-		"paths": {
-			"objection-graphql-resolver": ["./src"],
-			"objection-pagination": ["../objection-pagination/src"],
-			"graphql-orm": ["../base/src"]
-		}
-	}
+  "extends": "tsconfig-vite-node/tsconfig.json",
+  "compilerOptions": {
+    // Using "target": "ESNext" (default coming from tsconfig-vite-node) breaks sqlite.
+    // tests/main/m2m.test.ts: SQLITE_CONSTRAINT: NOT NULL constraint failed
+    "target": "ES2021",
+    "paths": {
+      "objection-graphql-resolver": ["./src"],
+      "objection-pagination": ["../objection-pagination/src"],
+      "graphql-orm": ["../base/src"]
+    }
+  }
 }

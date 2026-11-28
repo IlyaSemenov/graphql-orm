@@ -145,6 +145,6 @@ const posts = await filterQuery(
   {
     modifiers,
     context, // Pass to modifiers
-  }
+  },
 )
 ```

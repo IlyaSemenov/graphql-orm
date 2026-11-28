@@ -1,10 +1,10 @@
 {
-	"extends": "tsconfig-vite-node/tsconfig.json",
-	"compilerOptions": {
-		"paths": {
-			"orchid-graphql": ["./src"],
-			"graphql-orm": ["../base/src"]
-		}
-	},
-	"exclude": ["./typetests"]
+  "extends": "tsconfig-vite-node/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "orchid-graphql": ["./src"],
+      "graphql-orm": ["../base/src"]
+    }
+  },
+  "exclude": ["./typetests"]
 }

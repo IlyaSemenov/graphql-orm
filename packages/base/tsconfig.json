@@ -1,6 +1,6 @@
 {
-	"extends": "tsconfig-vite-node/tsconfig.json",
-	"compilerOptions": {
-		"types": ["node"]
-	}
+  "extends": "tsconfig-vite-node/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

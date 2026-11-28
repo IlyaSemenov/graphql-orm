@@ -6,50 +6,50 @@ import type { Resolvers } from "../setup"
 import { BaseTable, createClient, createDb } from "../setup"
 
 class AuthorTable extends BaseTable {
-	readonly table = "author"
+  readonly table = "author"
 
-	columns = this.setColumns(t => ({
-		id: t.identity().primaryKey(),
-		name: t.text(),
-	}))
+  columns = this.setColumns(t => ({
+    id: t.identity().primaryKey(),
+    name: t.text(),
+  }))
 
-	relations = {
-		books: this.hasAndBelongsToMany(() => BookTable, {
-			columns: ["id"],
-			references: ["author_id"],
-			through: {
-				table: "author_book_rel",
-				columns: ["book_id"],
-				references: ["id"],
-			},
-		}),
-	}
+  relations = {
+    books: this.hasAndBelongsToMany(() => BookTable, {
+      columns: ["id"],
+      references: ["author_id"],
+      through: {
+        table: "author_book_rel",
+        columns: ["book_id"],
+        references: ["id"],
+      },
+    }),
+  }
 }
 
 class BookTable extends BaseTable {
-	readonly table = "book"
+  readonly table = "book"
 
-	columns = this.setColumns(t => ({
-		id: t.identity().primaryKey(),
-		title: t.text(),
-	}))
+  columns = this.setColumns(t => ({
+    id: t.identity().primaryKey(),
+    title: t.text(),
+  }))
 
-	relations = {
-		authors: this.hasAndBelongsToMany(() => AuthorTable, {
-			columns: ["id"],
-			references: ["book_id"],
-			through: {
-				table: "author_book_rel",
-				columns: ["author_id"],
-				references: ["id"],
-			},
-		}),
-	}
+  relations = {
+    authors: this.hasAndBelongsToMany(() => AuthorTable, {
+      columns: ["id"],
+      references: ["book_id"],
+      through: {
+        table: "author_book_rel",
+        columns: ["author_id"],
+        references: ["id"],
+      },
+    }),
+  }
 }
 
 const db = await createDb({
-	author: AuthorTable,
-	book: BookTable,
+  author: AuthorTable,
+  book: BookTable,
 })
 
 await db.$query`
@@ -68,82 +68,82 @@ await db.$query`
 `
 
 const schema = gql`
-	type Author {
-		id: Int!
-		name: String!
-		books: [Book!]!
-	}
+  type Author {
+    id: Int!
+    name: String!
+    books: [Book!]!
+  }
 
-	type Book {
-		id: Int!
-		title: String!
-		authors: [Author!]!
-	}
+  type Book {
+    id: Int!
+    title: String!
+    authors: [Author!]!
+  }
 
-	type Query {
-		books: [Book!]!
-	}
+  type Query {
+    books: [Book!]!
+  }
 `
 
 const graph = r.graph({
-	Author: r.table(db.author),
-	Book: r.table(db.book),
+  Author: r.table(db.author),
+  Book: r.table(db.book),
 })
 
 const resolvers: Resolvers = {
-	Query: {
-		books: async (_parent, _args, context, info) =>
-			await graph.resolve(db.book.order("id"), { context, info }),
-	},
+  Query: {
+    books: async (_parent, _args, context, info) =>
+      await graph.resolve(db.book.order("id"), { context, info }),
+  },
 }
 
 const client = await createClient({ typeDefs: schema, resolvers })
 
 test("m2m", async () => {
-	await db.author.createMany([
-		{ id: 1, name: "George Orwell" },
-		{ id: 2, name: "Mark Twain" },
-	])
-	await db.book.createMany([
-		{ id: 1, title: "1984", authors: { connect: [{ id: 1 }] } },
-		{ id: 2, title: "Tom Sawyer", authors: { connect: [{ id: 2 }] } },
-		{
-			id: 3,
-			title: "Imaginary Book",
-			authors: { connect: [{ id: 1 }, { id: 2 }] },
-		},
-	])
+  await db.author.createMany([
+    { id: 1, name: "George Orwell" },
+    { id: 2, name: "Mark Twain" },
+  ])
+  await db.book.createMany([
+    { id: 1, title: "1984", authors: { connect: [{ id: 1 }] } },
+    { id: 2, title: "Tom Sawyer", authors: { connect: [{ id: 2 }] } },
+    {
+      id: 3,
+      title: "Imaginary Book",
+      authors: { connect: [{ id: 1 }, { id: 2 }] },
+    },
+  ])
 
-	assert.deepEqual(
-		await client.request(gql`
-			{
-				books {
-					id
-					title
-					authors {
-						id
-						name
-					}
-				}
-			}
-		`),
-		{
-			books: [
-				{ id: 1, title: "1984", authors: [{ id: 1, name: "George Orwell" }] },
-				{
-					id: 2,
-					title: "Tom Sawyer",
-					authors: [{ id: 2, name: "Mark Twain" }],
-				},
-				{
-					id: 3,
-					title: "Imaginary Book",
-					authors: [
-						{ id: 1, name: "George Orwell" },
-						{ id: 2, name: "Mark Twain" },
-					],
-				},
-			],
-		},
-	)
+  assert.deepEqual(
+    await client.request(gql`
+      {
+        books {
+          id
+          title
+          authors {
+            id
+            name
+          }
+        }
+      }
+    `),
+    {
+      books: [
+        { id: 1, title: "1984", authors: [{ id: 1, name: "George Orwell" }] },
+        {
+          id: 2,
+          title: "Tom Sawyer",
+          authors: [{ id: 2, name: "Mark Twain" }],
+        },
+        {
+          id: 3,
+          title: "Imaginary Book",
+          authors: [
+            { id: 1, name: "George Orwell" },
+            { id: 2, name: "Mark Twain" },
+          ],
+        },
+      ],
+    },
+  )
 })

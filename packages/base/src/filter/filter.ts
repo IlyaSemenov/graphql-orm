@@ -9,48 +9,53 @@ export type FieldFilterValue = FieldFilterScalarValue | Exclude<FieldFilterScala
 export type FilterValue = { [property: string]: FieldFilterValue } | null | undefined
 
 export type FilterQueryOptions<Orm extends OrmAdapter, Context = unknown> = {
-	modifiers?: FilterModifiers<Orm, Context>
-} & (Context extends undefined ? {
-	context?: Context
-} : {
-	context: Context
-})
+  modifiers?: FilterModifiers<Orm, Context>
+} & (Context extends undefined
+  ? {
+      context?: Context
+    }
+  : {
+      context: Context
+    })
 
 export type FilterModifier<Orm extends OrmAdapter, Context> = (
-	query: Orm["Query"],
-	value: any,
-	context: Context,
+  query: Orm["Query"],
+  value: any,
+  context: Context,
 ) => Orm["Query"]
 
-export type FilterModifiers<Orm extends OrmAdapter, Context> = Record<string, FilterModifier<Orm, Context>>
+export type FilterModifiers<Orm extends OrmAdapter, Context> = Record<
+  string,
+  FilterModifier<Orm, Context>
+>
 
 export function filterQuery<Orm extends OrmAdapter, Context>(
-	orm: Orm,
-	query: Orm["Query"],
-	filter: FilterValue,
-	options?: FilterQueryOptions<Orm, Context>,
+  orm: Orm,
+  query: Orm["Query"],
+  filter: FilterValue,
+  options?: FilterQueryOptions<Orm, Context>,
 ): Orm["Query"] {
-	const { context, modifiers } = options ?? {}
+  const { context, modifiers } = options ?? {}
 
-	if (!filter) {
-		return query
-	}
-	if (!isPlainObject(filter)) {
-		throw new Error(`Invalid filter: ${filter}, must be plain object.`)
-	}
-	for (const [field, value] of Object.entries(filter)) {
-		if (value === undefined) {
-			// Support optional GraphQL arguments in filter
-			continue
-		}
-		if (modifiers?.[field]) {
-			query = modifiers[field](query, value, context!) // TODO improve types, get rid of !
-		} else {
-			const [tableField, op0] = field.split("__")
-			const op = op0?.toLowerCase()
-			// TODO: validate op
-			query = orm.where(query, tableField, op, value)
-		}
-	}
-	return query
+  if (!filter) {
+    return query
+  }
+  if (!isPlainObject(filter)) {
+    throw new Error(`Invalid filter: ${filter}, must be plain object.`)
+  }
+  for (const [field, value] of Object.entries(filter)) {
+    if (value === undefined) {
+      // Support optional GraphQL arguments in filter
+      continue
+    }
+    if (modifiers?.[field]) {
+      query = modifiers[field](query, value, context!) // TODO improve types, get rid of !
+    } else {
+      const [tableField, op0] = field.split("__")
+      const op = op0?.toLowerCase()
+      // TODO: validate op
+      query = orm.where(query, tableField, op, value)
+    }
+  }
+  return query
 }

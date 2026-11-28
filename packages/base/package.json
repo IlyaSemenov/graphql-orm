@@ -1,18 +1,18 @@
 {
   "name": "graphql-orm",
-  "type": "module",
   "private": true,
   "description": "Common base for objection-graphql-resolver and orchid-graphql",
-  "author": "Ilya Semenov",
   "license": "MIT",
-  "peerDependencies": {
-    "graphql": "^16"
-  },
+  "author": "Ilya Semenov",
+  "type": "module",
   "dependencies": {
     "graphql-parse-resolve-info": "^4.13.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
     "tsconfig-vite-node": "^1.1.2"
+  },
+  "peerDependencies": {
+    "graphql": "^16"
   }
 }

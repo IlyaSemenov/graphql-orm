@@ -143,6 +143,6 @@ const posts = await filterQuery(
   {
     modifiers, // Additional model modifiers
     context, // Pass to modifiers
-  }
+  },
 )
 ```
