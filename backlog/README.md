@@ -14,6 +14,7 @@ Within a bucket, items run roughly from the most important; the order is a loose
 - [Aliased fields](aliased-fields.md): a client alias of a page's `nodes` or of a field resolved with `path` breaks resolution.
 - [Page without nodes](page-without-nodes.md): a page selected with only `cursor` fails.
 - [Relation transform](relation-transform.md): the `transform` callback of `r.relation` is never called.
+- [Orchid camel-case operators](orchid-camel-case-operators.md): filter operators whose Orchid ORM name has an inner capital letter, such as `startsWith`, fail in orchid-graphql.
 - [Zero page size](zero-page-size.md): `take: 0` fails in Objection on a non-empty result.
 - [Orchid deep relation chains](orchid-deep-relation-chains.md): Orchid ORM fails on deep chains of the same relations.
 - [Maximum page size](maximum-page-size.md): a server-side limit of the client's `take`.

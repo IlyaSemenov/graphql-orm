@@ -1,92 +1,47 @@
-# Virtual attributes
+# Virtual Attributes
 
-## Model getters
+## Resolve a model getter
 
-Getters on objection.js instances can be pulled the same way as database fields:
+Getters of a model resolve the same way as columns:
 
 ```ts
 class PostModel extends Model {
+  static tableName = "post"
+
   declare id?: number
-  declare title?: string
 
   get url() {
-    assert(this.id)
-    return `/${this.id}.html`
+    return `/posts/${this.id}`
   }
 }
 
 const graph = r.graph({
-  Post: r.model(PostModel, {
-    fields: {
-      id: true,
-      title: true,
-      url: true,
-    },
-    // or simply omit `fields` to allow all fields and getters
-  }),
+  Post: r.model(PostModel),
 })
 ```
-
-```gql
-query get_all_posts {
-  posts {
-    # Pull from database
-    id
-    title
-    # Use instance getter
-    url
-  }
-}
-```
-
-## Virtual attribute dependencies
-
-If a getter relies on certain model fields (such as if `url` needs `slug`), you will need to select all of them in the query.
-
-You can automate this with:
-
-```ts
-class PostModel extends Model {
-  declare id?: number
-  declare slug?: string
-  declare title?: string
-
-  get url() {
-    assert(this.slug)
-    return `/${this.slug}.html`
-  }
-}
-
-const graph = r.graph({
-  Post: r.model(PostModel, {
-    fields: {
-      id: true,
-      title: true,
-      url: query => query.select("slug"),
-    },
-  }),
-})
-```
-
-## Virtual attributes provided by the database
-
-Similarly, you can pull virtual attributes directly from the database:
 
 ```gql
 type Post {
-  id: ID
-  title: String
-  upper_title: String
+  id: Int!
+  text: String!
+  url: String!
 }
 ```
+
+To list a getter in [`fields`](./fields), set it to `true`, as a column.
+
+## Select the columns that a getter needs
+
+The graph selects the columns of the fields that the client asks for, so a query for `text` and `url` may leave `id` unselected and the getter without its value.
+Select the columns that the getter reads when its field is resolved:
 
 ```ts
 const graph = r.graph({
   Post: r.model(PostModel, {
     fields: {
       id: true,
-      title: true,
-      upper_title: query => query.select(raw("upper(title) as upper_title")),
+      text: true,
+      url: query => query.select("id"),
     },
   }),
 })

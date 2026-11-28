@@ -11,6 +11,7 @@ With `User.posts` (has many) and `Post.author` (belongs to):
 
 Expected: any depth resolves, as in objection-graphql-resolver.
 
-Open:
+Documentation: "Currently broken" warning on the Relations page of orchid-graphql.
 
-- Report the plain Orchid reproduction to orchid-orm; romeerez/orchid-orm#89 reported a shorter chain that works now and is closed.
+Reported upstream as [orchid-orm#939](https://github.com/romeerez/orchid-orm/issues/939): the third occurrence of a relation reuses the table alias of the second.
+Once it is fixed there, raise the orchid-orm version and remove the warning.

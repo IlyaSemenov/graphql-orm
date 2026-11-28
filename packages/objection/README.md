@@ -2,13 +2,12 @@
 
 A helper library to resolve GraphQL queries directly with [Objection.js](https://vincit.github.io/objection.js/) models and relations.
 
-- Highly effective: selects only requested fields and relations (using fine-tuned `withGraphFetched`).
-- Supports unlimited nested resolvers (traversing `relationMappings`).
-- Supports pagination.
-- Supports virtual attributes.
-- Supports filters like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
-- Hooks into subqueries with query modifiers.
-- Hooks into field results to restrict access to sensitive information.
+- Selects the columns and relations that the GraphQL query asks for, using `withGraphFetched`.
+- Resolves relations nested to any depth by traversing `relationMappings`.
+- Paginates root queries and to-many relations with a cursor.
+- Resolves model getters the same way as database columns.
+- Filters queries with GraphQL arguments like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
+- Limits the exposed fields, restricts rows with query modifiers, and post-processes field values per viewer.
 
 _Note that there is a sister project: `orchid-graphql` which does the same for [Orchid ORM](https://orchid-orm.netlify.app)._
 
@@ -17,12 +16,18 @@ See the [documentation](https://ilyasemenov.github.io/graphql-orm/objection/).
 ## Install
 
 ```sh
-npm i objection-graphql-resolver
+npm i objection-graphql-resolver objection knex graphql
+```
+
+The example below also uses Apollo Server, an SQLite driver, and a GraphQL client:
+
+```sh
+npm i @apollo/server graphql-tag sqlite3 graphql-request
 ```
 
 ## Minimal all-in-one example
 
-Run GraphQL server:
+Run the GraphQL server:
 
 ```ts
 // Everything is put into a single file for demonstration purposes.
@@ -105,7 +110,7 @@ const { url } = await startStandaloneServer(server, {
 console.log(`Listening on ${url}`)
 ```
 
-Query it with GraphQL client:
+Query it with a GraphQL client:
 
 ```ts
 import { GraphQLClient } from "graphql-request"

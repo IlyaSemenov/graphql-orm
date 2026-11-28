@@ -1,6 +1,10 @@
 # Filters
 
-Both root and nested queries can be filtered with GraphQL arguments:
+The examples on this page use the `UserModel` and `PostModel` models from [Relations](./relations).
+
+## Filter a list
+
+Declare a `Filter` scalar and a `filter` argument on the list field:
 
 ```gql
 scalar Filter
@@ -8,26 +12,42 @@ scalar Filter
 type Query {
   posts(filter: Filter): [Post!]!
 }
+```
 
-query get_all_posts {
-  posts(filter: { date: "2020-10-01", author_id__in: [123, 456] }) {
+Filters are disabled by default; enable them in the options of `graph.resolve`:
+
+```ts
+const resolvers = {
+  Query: {
+    posts: (_parent, _args, context, info) => {
+      return graph.resolve(PostModel.query(), { context, info, filters: true })
+    },
+  },
+}
+```
+
+The client passes conditions as an object:
+
+```gql
+query {
+  posts(filter: { author_id__in: [1, 2], text__like: "%news%" }) {
     id
     text
   }
 }
 ```
 
-The above generates:
+## Filter a relation
 
-```sql
-SELECT id, text FROM posts WHERE date='2020-10-01' AND author_id IN (123, 456)
+To let clients filter the rows of one relation, pass `filters: true` to its `r.relation`, and add a `filter` argument to the relation field:
+
+```gql
+type User {
+  id: Int!
+  name: String!
+  posts(filter: Filter): [Post!]!
+}
 ```
-
-## Enabling filters
-
-For security purposes, filters are disabled by default.
-
-Filters can be enabled for individual relations:
 
 ```ts
 const graph = r.graph({
@@ -42,19 +62,8 @@ const graph = r.graph({
 })
 ```
 
-or on model level:
-
-```ts
-const graph = r.graph({
-  User: r.model(UserModel, {
-    // enable filters on all user relations
-    allowAllFilters: true,
-  }),
-  Post: r.model(PostModel),
-})
-```
-
-or on graph level:
+To enable filters wherever the graph loads a type, set `allowAllFilters: true` on the type: on `Post`, it enables filters on the root lists of posts and on every relation that loads posts, such as `user { posts }`.
+To enable them for every type, set `allowAllFilters: true` on the graph:
 
 ```ts
 const graph = r.graph(
@@ -62,87 +71,80 @@ const graph = r.graph(
     User: r.model(UserModel),
     Post: r.model(PostModel),
   },
-  {
-    // enable filters on all relations
-    allowAllFilters: true,
-  },
+  { allowAllFilters: true },
 )
 ```
 
-## Filters on root query
+To disable filters for one type under `allowAllFilters: true` of the graph, set `allowAllFilters: false` on the type and do not pass `filters: true` to its root queries and relations.
+For paginated fields, see [Pagination](./pagination#filter-a-page).
 
-To filter root query (if not enabled for model or graph), use:
+## Conditions
 
-```ts
-const resolvers = {
-  Query: {
-    posts: async (parent, args, context, info) => {
-      return graph.resolve(Post.query(), { context, info, filters: true })
-    },
-  },
-}
-```
+Each key of a filter is a column, optionally followed by `__` and an operator:
 
-## Syntax
+- `column: value` matches the value, and `column: null` matches `NULL`;
+- `column__lt`, `column__lte`, `column__gt`, `column__gte` compare with the value;
+- `column__in` matches any value of an array;
+- `column__like` matches an SQL `LIKE` pattern, and `column__ilike` matches it case-insensitively on PostgreSQL.
 
-```js
-const filter = {
-  field: value,
-  field__operator: value,
-}
-```
+The conditions of a filter combine with `AND`.
 
-Supported operators:
+## Named filters
 
-- no operator / exact comparison (also works for `null` values)
-- `lt`, `lte`, `gt`, `gte`
-- `like`, `ilike`
-- `in` (expects an array of scalars)
-
-## Filtering with model modifiers
-
-Define modifiers on a model class:
+To let clients filter by a condition of your own, such as a search, define a modifier on the model:
 
 ```ts
+import type { AnyQueryBuilder } from "objection"
+
 class PostModel extends Model {
+  // tableName and relationMappings as in Relations.
+
   static modifiers = {
-    public: query => query.whereNull("delete_time"),
-    search: (query, term) => query.where("text", "ilike", `%${term}%`),
+    search: (query: AnyQueryBuilder, term: string) => query.where("text", "like", `%${term}%`),
   }
 }
 ```
 
-Then you can filter results with:
+The client passes the value of the filter to the modifier:
 
 ```gql
-query get_all_posts {
-  posts(filter: { public: true, search: "hello" }) {
+query {
+  posts(filter: { author_id: 1, search: "hello" }) {
     id
     text
   }
 }
 ```
 
-Modifier filters take precedence over database field filters.
+To define modifiers for the graph only, pass them as `modifiers` of `r.model`:
 
-## Reusing Filters for External Queries
+```ts
+const graph = r.graph({
+  Post: r.model(PostModel, {
+    modifiers: {
+      search: (query, term) => query.where("text", "like", `%${term}%`),
+    },
+  }),
+})
+```
 
-There are cases where you need to apply the same filtering logic across multiple queries—even those not originating from GraphQL. For example, you might want to return a filtered list of objects, and then meta data about that filtered list of objects.
+Name a modifier differently from the columns: a modifier replaces the column filter of the same name.
 
-To achieve this, use the `filterQuery` function:
+## Reuse a filter outside GraphQL
+
+To apply a filter to a query of your own, such as to count the rows that a filtered list holds, use `filterQuery`:
 
 ```ts
 import { filterQuery } from "objection-graphql-resolver"
 
-const posts = await filterQuery(
-  // Base query to filter
-  PostModel.query(),
-  // Filter object, e.g. { public: true }
-  filterObject,
-  // Option - not required
-  {
-    modifiers, // Additional model modifiers
-    context, // Pass to modifiers
+const resolvers = {
+  Query: {
+    posts_count: (_parent, { filter }) => {
+      return filterQuery(PostModel.query(), filter).resultSize()
+    },
   },
-)
+}
 ```
+
+`filterQuery` applies the modifiers of the model; pass others as `modifiers` in its third argument, along with `context` for them.
+It does not apply `modify` of the type, so add the same restriction of rows to the query yourself.

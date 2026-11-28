@@ -2,17 +2,25 @@
 
 ## Install
 
+Install the package with Objection.js, Knex, and GraphQL:
+
 ```sh
-npm i objection-graphql-resolver
+npm i objection-graphql-resolver objection knex graphql
+```
+
+The example below also uses Apollo Server, an SQLite driver, and a GraphQL client:
+
+```sh
+npm i @apollo/server graphql-tag sqlite3 graphql-request
 ```
 
 ## Minimal all-in-one example
 
-Run GraphQL server:
+Run the GraphQL server:
 
 <<< @/../playground/readme.sample.ts
 
-Query it with GraphQL client:
+Query it with a GraphQL client:
 
 ```ts
 import { GraphQLClient } from "graphql-request"
@@ -42,3 +50,19 @@ const { posts } = await client.request(gql`
 
 console.log(posts)
 ```
+
+## How it works
+
+Map each GraphQL type whose objects your models load to its model with `r.graph`.
+In each root resolver, build an Objection.js query and return `graph.resolve(query, { context, info })`.
+The graph reads the fields that the client selected from `info` and adds the matching columns and relations to the query.
+
+## Next steps
+
+- [Resolving Queries](./resolving): resolve lists, single objects, mutation results, and objects nested in a root field's result.
+- [Relations](./relations): resolve nested relations.
+- [Fields](./fields): choose, rename, and compute the fields of a type.
+- [Access Control](./access-control): hide fields and rows from a viewer.
+- [Pagination](./pagination): return lists page by page.
+- [Filters](./filters): let clients filter lists with GraphQL arguments.
+- [Virtual Attributes](./virtual-attributes): resolve model getters.

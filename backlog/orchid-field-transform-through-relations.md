@@ -10,3 +10,5 @@ With `User: r.table(db.user, { fields: { id: true, name: r.field({ transform: ()
 Because `transform` is the documented way to mask a value per viewer, this leaks the original field value through any relation that reaches the type.
 
 `packages/orchid/tests/main/field-transform.test.ts` covers only the root.
+
+Documentation: "Currently broken" warning on the Fields and Access Control pages of orchid-graphql.

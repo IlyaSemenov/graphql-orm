@@ -1,6 +1,10 @@
 # Filters
 
-Both root and nested queries can be filtered with GraphQL arguments:
+The examples on this page use the `db.user` and `db.post` tables from [Relations](./relations).
+
+## Filter a list
+
+Declare a `Filter` scalar and a `filter` argument on the list field:
 
 ```gql
 scalar Filter
@@ -8,143 +12,132 @@ scalar Filter
 type Query {
   posts(filter: Filter): [Post!]!
 }
+```
 
-query get_all_posts {
-  posts(filter: { date: "2020-10-01", author_id__in: [123, 456] }) {
+Filters are disabled by default; enable them in the options of `graph.resolve`:
+
+```ts
+const resolvers = {
+  Query: {
+    posts: async (_parent, _args, context, info) => {
+      return await graph.resolve(db.post, { context, info, filters: true })
+    },
+  },
+}
+```
+
+The client passes conditions as an object:
+
+```gql
+query {
+  posts(filter: { author_id__in: [1, 2], text__contains: "news" }) {
     id
     text
   }
 }
 ```
 
-The above generates:
+## Filter a relation
 
-```sql
-SELECT id, text FROM posts WHERE date='2020-10-01' AND author_id IN (123, 456)
+To let clients filter the rows of one relation, pass `filters: true` to its `r.relation`, and add a `filter` argument to the relation field:
+
+```gql
+type User {
+  id: Int!
+  name: String!
+  posts(filter: Filter): [Post!]!
+}
 ```
-
-## Enabling filters
-
-For security purposes, filters are disabled by default.
-
-Filters can be enabled for individual relations:
 
 ```ts
 const graph = r.graph({
-  User: r.type(db.user, {
+  User: r.table(db.user, {
     fields: {
       id: true,
       name: true,
       posts: r.relation({ filters: true }),
     },
   }),
-  Post: r.type(db.post),
+  Post: r.table(db.post),
 })
 ```
 
-or on table level:
-
-```ts
-const graph = r.graph({
-  User: r.type(db.user, {
-    // enable filters on all user relations
-    allowAllFilters: true,
-  }),
-  Post: r.type(db.post),
-})
-```
-
-or on graph level:
+To enable filters wherever the graph loads a type, set `allowAllFilters: true` on the type: on `Post`, it enables filters on the root lists of posts and on every relation that loads posts, such as `user { posts }`.
+To enable them for every type, set `allowAllFilters: true` on the graph:
 
 ```ts
 const graph = r.graph(
   {
-    User: r.type(db.user),
-    Post: r.type(db.post),
+    User: r.table(db.user),
+    Post: r.table(db.post),
   },
-  {
-    // enable filters on all relations
-    allowAllFilters: true,
-  },
+  { allowAllFilters: true },
 )
 ```
 
-## Filters on root query
+To disable filters for one type under `allowAllFilters: true` of the graph, set `allowAllFilters: false` on the type and do not pass `filters: true` to its root queries and relations.
+For paginated fields, see [Pagination](./pagination#filter-a-page).
 
-To filter root query (if not enabled for table or graph), use:
+## Conditions
 
-```ts
-const resolvers = {
-  Query: {
-    posts: async (parent, args, context, info) => {
-      return graph.resolve(db.post, { context, info, filters: true })
-    },
-  },
-}
-```
+Each key of a filter is a column, optionally followed by `__` and an operator of Orchid ORM's `where`:
 
-## Syntax
+- `column: value` matches the value, and `column: null` matches `NULL`;
+- `column__not` matches any other value;
+- `column__lt`, `column__lte`, `column__gt`, `column__gte` compare with the value;
+- `column__in` matches any value of an array;
+- `column__between` matches a value between the two of an array, inclusive;
+- `column__contains` matches text that contains the value, case-insensitively.
 
-```js
-const filter = {
-  field: value,
-  field__operator: value,
-}
-```
+The conditions of a filter combine with `AND`.
 
-Supported operators:
+::: warning Currently broken
+Operators whose Orchid ORM name has a capital letter inside, such as `column__notIn`, `column__startsWith`, or `column__containsSensitive`, fail.
+Until they work, call such an operator in a [named filter](#named-filters), such as `text_starts_with: (query, value: string) => query.where({ text: { startsWith: value } })`.
+:::
 
-- no operator / exact comparison (also works for `null` values)
-- `lt`, `lte`, `gt`, `gte`
-- `like`, `ilike`
-- `in` (expects an array of scalars)
+## Named filters
 
-## Filtering with table modifiers
-
-Define modifiers in a table resolver:
+To let clients filter by a condition of your own, such as a search, pass `modifiers` to the type:
 
 ```ts
 const graph = r.graph({
   Post: r.table(db.post, {
     modifiers: {
-      public: q => q.where({ delete_time: null }),
-      search: (q, term: string) => q.where({ text: { contains: `%${term}%` } }),
+      search: (query, term: string) => query.where({ text: { contains: term } }),
     },
   }),
 })
 ```
 
-Then you can filter results with:
+The client passes the value of the filter to the modifier:
 
 ```gql
-query get_all_posts {
-  posts(filter: { public: true, search: "hello" }) {
+query {
+  posts(filter: { author_id: 1, search: "hello" }) {
     id
     text
   }
 }
 ```
 
-Table filters take precedence over database field filters.
+Name a modifier differently from the columns: a modifier replaces the column filter of the same name.
 
-## Reusing Filters for External Queries
+## Reuse a filter outside GraphQL
 
-There are cases where you need to apply the same filtering logic across multiple queries—even those not originating from GraphQL. For example, you might want to return a filtered list of objects, and then meta data about that filtered list of objects.
-
-To achieve this, use the `filterQuery` function:
+To apply a filter to a query of your own, such as to count the rows that a filtered list holds, use `filterQuery`:
 
 ```ts
 import { filterQuery } from "orchid-graphql"
 
-const posts = await filterQuery(
-  // Base query to filter
-  db.post.all(),
-  // Filter object, e.g. { public: true }
-  filterObject,
-  // Option - not required
-  {
-    modifiers,
-    context, // Pass to modifiers
+const resolvers = {
+  Query: {
+    posts_count: async (_parent, { filter }) => {
+      return await filterQuery(db.post, filter).count()
+    },
   },
-)
+}
 ```
+
+To apply named filters, pass them as `modifiers` in the third argument of `filterQuery`, along with `context` for them.
+It does not apply `modify` of the type, so add the same restriction of rows to the query yourself.

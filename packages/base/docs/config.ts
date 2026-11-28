@@ -36,7 +36,6 @@ export function definePackageSiteConfig(
     themeConfig: {
       nav: [
         { text: "Guide", link: "/getting-started" },
-        { text: "API", link: "/api" },
         {
           text: orm,
           // Relative URLs with a target: the other package's site is a sibling outside `base`, and the target makes the router load it as another site.
@@ -54,16 +53,14 @@ export function definePackageSiteConfig(
           text: "Guide",
           items: [
             { text: "Getting Started", link: "/getting-started" },
+            { text: "Resolving Queries", link: "/resolving" },
             { text: "Relations", link: "/relations" },
-            { text: "Field Access", link: "/fields" },
+            { text: "Fields", link: "/fields" },
+            { text: "Access Control", link: "/access-control" },
             { text: "Pagination", link: "/pagination" },
             { text: "Filters", link: "/filters" },
             ...(options.ormPages ?? []),
           ],
-        },
-        {
-          text: "Reference",
-          items: [{ text: "API", link: "/api" }],
         },
       ],
       search: { provider: "local" },

@@ -7,3 +7,5 @@ Expected: each section gets the first page of its own posts.
 
 The cause: `modifySubqueryPagination` saves the result of the whole `withGraphFetched` subquery, for all parents, into one context, and `finishQueryPagination` assigns it to every instance (`packages/objection/src/orm/orm.ts`).
 orchid-graphql paginates each parent separately and is not affected.
+
+Documentation: "Currently broken" warning on the Pagination page of objection-graphql-resolver.

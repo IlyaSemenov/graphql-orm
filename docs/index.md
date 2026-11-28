@@ -4,7 +4,7 @@ layout: home
 hero:
   name: graphql-orm
   text: GraphQL resolvers for ORMs
-  tagline: Resolve GraphQL queries directly with your ORM tables and relations, selecting only the requested fields.
+  tagline: Resolve GraphQL queries directly with your ORM tables and relations, selecting the columns that the query asks for.
   actions:
     # A target makes the router load the package's documentation as another site.
     - theme: brand
@@ -20,12 +20,12 @@ hero:
       link: https://github.com/IlyaSemenov/graphql-orm
 
 features:
-  - title: Only what is requested
-    details: Selects only the requested fields and relations, including nested ones.
+  - title: Field selection
+    details: Selects the columns and relations that the GraphQL query asks for, including nested ones.
   - title: Pagination
     details: Paginate root queries and to-many relations with a cursor.
   - title: Filters
     details: 'Filter queries with GraphQL arguments like { date: "2020-10-01", category__in: ["News", "Politics"] }.'
   - title: Access control
-    details: Hook into queries with modifiers and into field results to restrict access to sensitive information.
+    details: Limit the exposed fields, restrict rows with query modifiers, and post-process field values per viewer.
 ---

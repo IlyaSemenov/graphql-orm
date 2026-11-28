@@ -17,4 +17,7 @@ How to write the user documentation of the packages: the `README.md` of each pac
   This is a preference, not a rule: keep a description wherever it reads more clearly.
 - Do not restate in prose what users see in their editor's types or learn from a TypeScript or runtime error.
 - Mention an edge case only when users must write different code because of it; cover other edge cases with tests.
+- Write examples as simple happy-path code; do not handle edge cases in them, such as unusual Unicode or missing input, at the expense of readability.
 - Write a rule that users must follow as an instruction, such as to call `close` before the process exits, rather than as the check or error that enforces it.
+- Keep documenting a feature that a known bug breaks.
+  Where a reader following the page would hit the bug, add a `::: warning Currently broken` box that states what does not work, with a workaround when one exists, and name the page in the bug's [backlog](../backlog/README.md) item.

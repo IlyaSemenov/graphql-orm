@@ -2,32 +2,33 @@
 
 A helper library to resolve GraphQL queries directly with [Orchid ORM](https://orchid-orm.netlify.app) tables and relations.
 
-- Highly effective: selects only requested fields and relations.
-- Unlimited nested resolvers.
-- Pagination.
-- Filters like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
-- Hook into (sub)queries with query modifiers.
-- Hook into field results to restrict access to sensitive information.
+- Selects the columns and relations that the GraphQL query asks for, in a single SQL query.
+- Resolves nested relations with Orchid ORM subqueries.
+- Paginates root queries and to-many relations with a cursor.
+- Filters queries with GraphQL arguments like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
+- Limits the exposed fields, restricts rows with query modifiers, and post-processes field values per viewer.
 
 _Note that there is a sister project: `objection-graphql-resolver` which does the same for [Objection.js ORM](https://vincit.github.io/objection.js/)._
 
 See the [documentation](https://ilyasemenov.github.io/graphql-orm/orchid/).
 
-## Status and limitations
-
-This is pre-release and not battle tested. `orchid-graphql` is a quick adaptation of `objection-graphql-resolver`.
-
-In particular the typings are not ready. The resolver returns a generic `Query` most of the time.
-
 ## Install
 
 ```sh
-npm i orchid-graphql postgres
+npm i orchid-graphql orchid-orm postgres graphql
 ```
+
+The example below also uses Apollo Server and a GraphQL client:
+
+```sh
+npm i @apollo/server graphql-tag graphql-request
+```
+
+It connects to the PostgreSQL database at `DATABASE_URL` and creates a `post` table there.
 
 ## Minimal all-in-one example
 
-Run GraphQL server:
+Run the GraphQL server:
 
 ```ts
 // Everything is put into a single file for demonstration purposes.
@@ -122,7 +123,7 @@ const { url } = await startStandaloneServer(server, {
 console.log(`Listening on ${url}`)
 ```
 
-Query it with GraphQL client:
+Query it with a GraphQL client:
 
 ```ts
 import { GraphQLClient } from "graphql-request"

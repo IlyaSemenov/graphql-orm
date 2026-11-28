@@ -1,24 +1,28 @@
 # Getting Started
 
-::: warning Status and limitations
-This is pre-release and not battle tested. `orchid-graphql` is a quick adaptation of `objection-graphql-resolver`.
-
-In particular the typings are not ready. The resolver returns a generic `Query` most of the time.
-:::
-
 ## Install
 
+Install the package with Orchid ORM, a PostgreSQL driver, and GraphQL:
+
 ```sh
-npm i orchid-graphql postgres
+npm i orchid-graphql orchid-orm postgres graphql
 ```
+
+The example below also uses Apollo Server and a GraphQL client:
+
+```sh
+npm i @apollo/server graphql-tag graphql-request
+```
+
+It connects to the PostgreSQL database at `DATABASE_URL` and creates a `post` table there.
 
 ## Minimal all-in-one example
 
-Run GraphQL server:
+Run the GraphQL server:
 
 <<< @/../playground/readme.sample.ts
 
-Query it with GraphQL client:
+Query it with a GraphQL client:
 
 ```ts
 import { GraphQLClient } from "graphql-request"
@@ -48,3 +52,18 @@ const { posts } = await client.request(gql`
 
 console.log(posts)
 ```
+
+## How it works
+
+Map each GraphQL type whose objects your tables load to its table with `r.graph`.
+In each root resolver, build an Orchid ORM query and return `graph.resolve(query, { context, info })`.
+The graph reads the fields that the client selected from `info` and adds the matching columns and relations to the query.
+
+## Next steps
+
+- [Resolving Queries](./resolving): resolve lists, single objects, mutation results, and objects nested in a root field's result.
+- [Relations](./relations): resolve nested relations.
+- [Fields](./fields): choose, rename, and compute the fields of a type.
+- [Access Control](./access-control): hide fields and rows from a viewer.
+- [Pagination](./pagination): return lists page by page.
+- [Filters](./filters): let clients filter lists with GraphQL arguments.
