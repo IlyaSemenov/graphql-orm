@@ -79,21 +79,26 @@ await PostModel.query().insertGraph(
   { relate: true },
 )
 
+/** Converts the models to plain objects, so that snapshots don't show the internal properties that Objection versions add to models. */
+function toJson(models: Model[]) {
+  return models.map(model => model.toJSON())
+}
+
 const modifiers: FilterModifiers = {
   search: (query, term: string) => query.where({ text: { contains: `%${term}%` } }),
 }
 
 test("filter by id", async () => {
-  expect(await filterQuery(PostModel.query().select("text"), { author_id: 1 }))
+  expect(toJson(await filterQuery(PostModel.query().select("text"), { author_id: 1 })))
     .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "text": "Oil price rising.",
       },
-      PostModel {
+      {
         "text": "Is communism dead yet?",
       },
-      PostModel {
+      {
         "text": "Good news from China.",
       },
     ]
@@ -101,10 +106,10 @@ test("filter by id", async () => {
 })
 
 test("filter by is_draft", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { is_draft: true }))
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { is_draft: true })))
     .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 6,
       },
     ]
@@ -112,13 +117,13 @@ test("filter by is_draft", async () => {
 })
 
 test("filter by id__in", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { id__in: [3, 5] }))
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { id__in: [3, 5] })))
     .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 3,
       },
-      PostModel {
+      {
         "id": 5,
       },
     ]
@@ -126,12 +131,13 @@ test("filter by id__in", async () => {
 })
 
 test("filter by id__lt", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { id__lt: 3 })).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { id__lt: 3 })))
+    .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 1,
       },
-      PostModel {
+      {
         "id": 2,
       },
     ]
@@ -139,15 +145,16 @@ test("filter by id__lt", async () => {
 })
 
 test("filter by id__lte", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { id__lte: 3 })).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { id__lte: 3 })))
+    .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 1,
       },
-      PostModel {
+      {
         "id": 2,
       },
-      PostModel {
+      {
         "id": 3,
       },
     ]
@@ -155,12 +162,13 @@ test("filter by id__lte", async () => {
 })
 
 test("filter by id__gt", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { id__gt: 4 })).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { id__gt: 4 })))
+    .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 5,
       },
-      PostModel {
+      {
         "id": 6,
       },
     ]
@@ -168,15 +176,16 @@ test("filter by id__gt", async () => {
 })
 
 test("filter by id__gte", async () => {
-  expect(await filterQuery(PostModel.query().select("id"), { id__gte: 4 })).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().select("id"), { id__gte: 4 })))
+    .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "id": 4,
       },
-      PostModel {
+      {
         "id": 5,
       },
-      PostModel {
+      {
         "id": 6,
       },
     ]
@@ -185,15 +194,15 @@ test("filter by id__gte", async () => {
 
 test("filter by text__like", async () => {
   expect(
-    await filterQuery(PostModel.query().select("text"), { text__like: "COVID" }),
+    toJson(await filterQuery(PostModel.query().select("text"), { text__like: "COVID" })),
   ).toMatchInlineSnapshot(`[]`)
 })
 
 test("filter by model modifier (published)", async () => {
-  expect(await filterQuery(PostModel.query().count(), { published: true }, { modifiers }))
+  expect(toJson(await filterQuery(PostModel.query().count(), { published: true }, { modifiers })))
     .toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "count(*)": 5,
       },
     ]
@@ -202,21 +211,21 @@ test("filter by model modifier (published)", async () => {
 
 test("filter by parametrized modifier (search)", async () => {
   expect(
-    await filterQuery(PostModel.query().select("text"), { search: "news" }, { modifiers }),
+    toJson(await filterQuery(PostModel.query().select("text"), { search: "news" }, { modifiers })),
   ).toMatchInlineSnapshot(`[]`)
 })
 
 test("no filter", async () => {
-  expect(await filterQuery(PostModel.query().count(), null)).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().count(), null))).toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "count(*)": 6,
       },
     ]
   `)
-  expect(await filterQuery(PostModel.query().count(), undefined)).toMatchInlineSnapshot(`
+  expect(toJson(await filterQuery(PostModel.query().count(), undefined))).toMatchInlineSnapshot(`
     [
-      PostModel {
+      {
         "count(*)": 6,
       },
     ]

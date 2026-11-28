@@ -51,13 +51,13 @@
     "graphql-request": "^7.4.0",
     "graphql-tag": "^2.12.7",
     "knex": "^3.3.0",
-    "objection": "^3.9.5",
+    "objection": "^4.4.5",
     "sqlite3": "^6.0.1",
     "vitepress": "^1.6.4"
   },
   "peerDependencies": {
     "graphql": "^16",
-    "objection": "^2 || ^3"
+    "objection": "^2 || ^3 || ^4"
   },
   "engines": {
     "node": ">=14"

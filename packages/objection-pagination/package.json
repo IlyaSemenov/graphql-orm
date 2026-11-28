@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "peerDependencies": {
-    "objection": "^2 || ^3"
+    "objection": "^2 || ^3 || ^4"
   }
 }

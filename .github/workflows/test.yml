@@ -62,3 +62,14 @@ jobs:
 
       - name: Build docs
         run: bun run docs:build
+
+      # The steps below replace the Objection.js version of the working copy, so they run last.
+      # They test the lowest version of each older supported major.
+      - name: Test objection-graphql-resolver with Objection.js 3.0
+        working-directory: packages/objection
+        run: bun add -d objection@3.0.0 && bun run test
+
+      # Objection.js 2 needs knex < 0.95.
+      - name: Test objection-graphql-resolver with Objection.js 2.0
+        working-directory: packages/objection
+        run: bun add -d objection@2.0.0 knex@0.21 && bun run test
