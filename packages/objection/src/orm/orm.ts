@@ -75,6 +75,25 @@ export const orm: ObjectionOrm = {
     return query.withGraphFetched(`${relation} as ${as}`).modifyGraph(as, query => modify(query))
   },
 
+  selectPaginatedRelation(query, { relation, as, modify }) {
+    // withGraphFetched attaches rows to the parent and discards the page produced by the subquery's runAfter hook.
+    // Capture the page before attachment and restore it on the parent afterward.
+    let page: unknown
+    query = this.selectRelation(query, {
+      relation,
+      as,
+      modify(subquery) {
+        return modify(subquery).runAfter(result => {
+          page = result
+        })
+      },
+    })
+    return runAfterQuery(this, query, instance => {
+      instance[as] = page
+      return instance
+    })
+  },
+
   // Find
 
   where(query, field, op, value) {
@@ -106,23 +125,6 @@ export const orm: ObjectionOrm = {
         throw new TypeError(`Paginator called for single result query.`)
       }
       return getPage(nodes)
-    })
-    return query
-  },
-
-  modifySubqueryPagination(subquery, context) {
-    subquery.runAfter(results => {
-      // withGraphFetched will disregard paginator's runAfter callback (which converts object list into cursor and nodes).
-      // Save the results to context and then re-inject in finishSubqueryPagination.
-      context.results = results
-    })
-    return subquery
-  },
-
-  finishQueryPagination(query, field, context) {
-    runAfterQuery(this, query, instance => {
-      instance[field] = context.results
-      return instance
     })
     return query
   },

@@ -11,6 +11,13 @@ export interface SortOrder {
   // TODO: add nulls first/last
 }
 
+/** A relation selected under a GraphQL field name, together with the query that loads its value. */
+export interface SelectRelationOptions<Query, Result> {
+  relation: string
+  as: string
+  modify: (subquery: Query) => Result
+}
+
 export interface OrmAdapter<Table = any, Query = any, QueryTransform = any> {
   // Types
 
@@ -38,14 +45,10 @@ export interface OrmAdapter<Table = any, Query = any, QueryTransform = any> {
 
   selectField(query: Query, opts: { field: string; as: string }): Query
 
-  selectRelation(
-    query: Query,
-    opts: {
-      relation: string
-      as: string
-      modify: (subquery: Query) => Query
-    },
-  ): Query
+  selectRelation(query: Query, opts: SelectRelationOptions<Query, Query>): Query
+
+  /** Load a related page into the requested field on the parent. */
+  selectPaginatedRelation(query: Query, opts: SelectRelationOptions<Query, QueryTransform>): Query
 
   // Find
 
@@ -59,10 +62,6 @@ export interface OrmAdapter<Table = any, Query = any, QueryTransform = any> {
   ): { query: Query; getPage: GetPageFn }
 
   setQueryPageResult(query: Query, getPage: GetPageFn): QueryTransform
-
-  modifySubqueryPagination(subquery: Query, context: Record<string, any>): Query
-
-  finishQueryPagination(query: Query, field: string, context: Record<string, any>): Query
 
   // Misc
 

@@ -1,4 +1,4 @@
-import type { OrmAdapter } from "graphql-orm"
+import type { OrmAdapter, SelectRelationOptions } from "graphql-orm"
 import type { Query, Table } from "orchid-orm"
 import { prepareCursorPagination as prepareOrchidCursorPagination } from "orchid-pagination"
 
@@ -8,6 +8,17 @@ export type OrchidOrm = OrmAdapter<
   // TODO: Type as QueryTransform once it's published.
   Pick<Promise<any>, "then" | "catch">
 >
+
+// Orchid accepts both regular and transformed relation subqueries in the same select callback.
+function selectRelation(
+  query: Query,
+  { relation, as, modify }: SelectRelationOptions<Query, Query | OrchidOrm["QueryTransform"]>,
+) {
+  return query.select({
+    // The relation is chosen by its runtime name.
+    [as]: (q: any) => modify(q[relation]),
+  } as any)
+}
 
 export const orm: OrchidOrm = {
   Table: undefined as unknown as OrchidOrm["Table"],
@@ -46,12 +57,8 @@ export const orm: OrchidOrm = {
     return query.select({ [as]: field })
   },
 
-  selectRelation(query, { relation, as, modify }) {
-    // as any casts needed in orchid-orm 1.31+
-    return query.select({
-      [as]: (q: any) => modify(q[relation]),
-    } as any)
-  },
+  selectRelation,
+  selectPaginatedRelation: selectRelation,
 
   // Find
 
@@ -80,14 +87,6 @@ export const orm: OrchidOrm = {
 
   setQueryPageResult(query, getPage) {
     return query.transform(nodes => getPage(nodes as any))
-  },
-
-  modifySubqueryPagination(subquery) {
-    return subquery
-  },
-
-  finishQueryPagination(query) {
-    return query
   },
 
   // Misc

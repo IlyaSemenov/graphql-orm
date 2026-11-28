@@ -13,21 +13,13 @@ export function definePageResolver<Orm extends OrmAdapter, Context>(
 
   return function resolve(query, context) {
     const { graph, field } = context
-    // Objection.js requires a workaround to handle paginated content,
-    // it must be saved into context and re-injected later.
-    // The modify + finish is a no-op in Orchid.
-    const paginationContext = {}
-    query = graph.orm.selectRelation(query, {
+    return graph.orm.selectPaginatedRelation(query, {
       relation: tableField || field,
       as: field,
       modify(subquery) {
         subquery = modify ? modify(subquery, context) : subquery
-        subquery = graph._resolvePage(subquery, paginator, context)
-        subquery = graph.orm.modifySubqueryPagination(subquery, paginationContext)
-        return subquery
+        return graph._resolvePage(subquery, paginator, context)
       },
     })
-    query = graph.orm.finishQueryPagination(query, field, paginationContext)
-    return query
   }
 }
