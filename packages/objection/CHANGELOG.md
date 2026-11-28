@@ -1,5 +1,11 @@
 # objection-graphql-resolver
 
+## 7.7.0
+
+### Minor Changes
+
+- 143d24e: Support Objection.js 4.
+
 ## 7.6.2
 
 ### Patch Changes

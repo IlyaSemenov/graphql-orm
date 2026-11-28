@@ -33,7 +33,7 @@
     },
     "packages/objection": {
       "name": "objection-graphql-resolver",
-      "version": "7.6.2",
+      "version": "7.7.0",
       "dependencies": {
         "graphql-parse-resolve-info": "^4.13.0",
       },
