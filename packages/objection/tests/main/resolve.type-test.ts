@@ -1,0 +1,34 @@
+import { expectTypeOf, test } from "bun:test"
+
+import type { GraphQLResolveInfo } from "graphql"
+import { Model } from "objection"
+import * as r from "objection-graphql-resolver"
+
+class PostModel extends Model {
+  static tableName = "post"
+
+  declare id: number
+}
+
+interface Context {
+  postId: number
+}
+
+const graph = r.graph<Context>({
+  Post: r.model(PostModel, {
+    modify(query, { context }) {
+      expectTypeOf(query).not.toBeAny()
+      expectTypeOf(context).toEqualTypeOf<Context>()
+      return query.where("id", context.postId)
+    },
+  }),
+})
+
+declare const ctx: { info: GraphQLResolveInfo; context: Context }
+
+test("resolve preserves the query result type", () => {
+  expectTypeOf(graph.resolve(PostModel.query(), ctx)).toEqualTypeOf<Promise<PostModel[]>>()
+  expectTypeOf(graph.resolve(PostModel.query().findById(1), ctx)).toEqualTypeOf<
+    Promise<PostModel | undefined>
+  >()
+})

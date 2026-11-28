@@ -1,6 +1,6 @@
 import type { FilterModifier, FilterValue } from "../filter"
 import { filterQuery } from "../filter"
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmAdapter, OrmTypes } from "../orm/orm"
 import { runAfterQuery } from "../utils/run-after"
 
 import type { FieldResolver } from "./field"
@@ -8,7 +8,7 @@ import { defineFieldResolver } from "./field"
 import type { GraphResolveContext, GraphResolver } from "./graph"
 import { defineRelationResolver } from "./relation"
 
-export interface TableResolverOptions<Orm extends OrmAdapter, Context> {
+export interface TableResolverOptions<Orm extends OrmTypes, Context> {
   /** allow to resolve all table fields without explicitly listing them */
   allowAllFields?: boolean
   /** allow to filter all table fields without explicitly listing them */
@@ -19,18 +19,18 @@ export interface TableResolverOptions<Orm extends OrmAdapter, Context> {
   transform?(instance: any, context: any): void | PromiseLike<void>
 }
 
-export type SimpleFieldResolver<Orm extends OrmAdapter, Context> =
+export type SimpleFieldResolver<Orm extends OrmTypes, Context> =
   | true
   | string
   | FieldResolver<Orm, Context>
 
-export type TableResolveModifier<Orm extends OrmAdapter, Context> = (
+export type TableResolveModifier<Orm extends OrmTypes, Context> = (
   query: Orm["Query"],
   context: TableResolveContext<Orm, Context>,
 ) => Orm["Query"]
 
 export interface TableResolveContext<
-  Orm extends OrmAdapter,
+  Orm extends OrmTypes,
   Context,
 > extends GraphResolveContext<Context> {
   graph: GraphResolver<Orm, Context>
@@ -38,12 +38,12 @@ export interface TableResolveContext<
   type: string
 }
 
-export type TableFilterModifier<Orm extends OrmAdapter, Context> = FilterModifier<
+export type TableFilterModifier<Orm extends OrmTypes, Context> = FilterModifier<
   Orm,
   TableResolveContext<Orm, Context>
 >
 
-export class TableResolver<Orm extends OrmAdapter, Context> {
+export class TableResolver<Orm extends OrmTypes, Context> {
   // Introspection results
   readonly relations: Set<string>
   readonly virtualFields: Set<string>
@@ -52,7 +52,7 @@ export class TableResolver<Orm extends OrmAdapter, Context> {
   readonly tableFieldResolvers?: Record<string, FieldResolver<Orm, Context>>
 
   constructor(
-    readonly orm: Orm,
+    readonly orm: OrmAdapter<Orm>,
     readonly table: Orm["Table"],
     readonly options: TableResolverOptions<Orm, Context> = {},
   ) {

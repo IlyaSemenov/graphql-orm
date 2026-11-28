@@ -1,5 +1,5 @@
 export * from "./filter"
-export type { OrmAdapter, OrmModifier, SelectRelationOptions, SortOrder } from "./orm/orm"
+export type { OrmAdapter, OrmModifier, OrmTypes, SelectRelationOptions, SortOrder } from "./orm/orm"
 export type { Paginator } from "./paginators/base"
 export { defineCursorPaginator } from "./paginators/cursor"
 export { defineFieldResolver } from "./resolvers/field"

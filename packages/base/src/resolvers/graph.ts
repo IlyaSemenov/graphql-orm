@@ -3,12 +3,12 @@ import type { ResolveTree } from "graphql-parse-resolve-info"
 import { parseResolveInfo } from "graphql-parse-resolve-info"
 
 import type { FilterConfig } from "../filter"
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmAdapter, OrmTypes } from "../orm/orm"
 import type { Paginator } from "../paginators/base"
 
 import type { TableResolver, TableResolverOptions } from "./table"
 
-export type GraphResolverOptions<Orm extends OrmAdapter, Context> = Pick<
+export type GraphResolverOptions<Orm extends OrmTypes, Context> = Pick<
   TableResolverOptions<Orm, Context>,
   "allowAllFields" | "allowAllFilters"
 >
@@ -25,9 +25,9 @@ export type GraphResolveContext<Context> = Omit<GraphResolveOptions<Context>, "i
   tree: ResolveTree
 }
 
-export class GraphResolver<Orm extends OrmAdapter, Context> {
+export class GraphResolver<Orm extends OrmTypes, Context> {
   constructor(
-    readonly orm: Orm,
+    readonly orm: OrmAdapter<Orm>,
     readonly typeResolvers: Record<string, TableResolver<Orm, Context>>,
     readonly options: GraphResolverOptions<Orm, Context> = {},
   ) {}

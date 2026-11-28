@@ -1,9 +1,9 @@
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmTypes } from "../orm/orm"
 import { runAfterQuery } from "../utils/run-after"
 
 import type { TableResolveContext } from "./table"
 
-export interface FieldResolverOptions<Orm extends OrmAdapter, Context> {
+export interface FieldResolverOptions<Orm extends OrmTypes, Context> {
   /** Table field (if different from GraphQL field) */
   tableField?: string
   /** Legacy alias for `tableField`. */
@@ -14,12 +14,12 @@ export interface FieldResolverOptions<Orm extends OrmAdapter, Context> {
   transform?(value: any, instance: any, context: FieldResolveContext<Orm, Context>): any
 }
 
-export type FieldResolveModifier<Orm extends OrmAdapter, Context> = (
+export type FieldResolveModifier<Orm extends OrmTypes, Context> = (
   query: Orm["Query"],
   context: FieldResolveContext<Orm, Context>,
 ) => Orm["Query"]
 
-export interface FieldResolveContext<Orm extends OrmAdapter, Context> extends TableResolveContext<
+export interface FieldResolveContext<Orm extends OrmTypes, Context> extends TableResolveContext<
   Orm,
   Context
 > {
@@ -28,7 +28,7 @@ export interface FieldResolveContext<Orm extends OrmAdapter, Context> extends Ta
 }
 
 // That is a coincidence for now.
-export type FieldResolver<Orm extends OrmAdapter, Context> = FieldResolveModifier<Orm, Context>
+export type FieldResolver<Orm extends OrmTypes, Context> = FieldResolveModifier<Orm, Context>
 
 export function parseFieldOptions<
   O extends Pick<FieldResolverOptions<any, any>, "modelField" | "tableField">,
@@ -40,7 +40,7 @@ export function parseFieldOptions<
   return { ...options, tableField: tableField || modelField }
 }
 
-export function defineFieldResolver<Orm extends OrmAdapter, Context>(
+export function defineFieldResolver<Orm extends OrmTypes, Context>(
   options: FieldResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {
   const { tableField, modify, transform } = parseFieldOptions(options)

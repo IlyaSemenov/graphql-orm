@@ -1,8 +1,9 @@
-import type { OrmAdapter, SelectRelationOptions } from "graphql-orm"
+import type { OrmAdapter, OrmTypes, SelectRelationOptions } from "graphql-orm"
 import type { Query, Table } from "orchid-orm"
 import { prepareCursorPagination as prepareOrchidCursorPagination } from "orchid-pagination"
 
-export type OrchidOrm = OrmAdapter<
+/** The table and query types used by the Orchid adapter. */
+export type OrchidOrmTypes = OrmTypes<
   Table,
   Query,
   // TODO: Type as QueryTransform once it's published.
@@ -12,7 +13,7 @@ export type OrchidOrm = OrmAdapter<
 // Orchid accepts both regular and transformed relation subqueries in the same select callback.
 function selectRelation(
   query: Query,
-  { relation, as, modify }: SelectRelationOptions<Query, Query | OrchidOrm["QueryTransform"]>,
+  { relation, as, modify }: SelectRelationOptions<Query, Query | OrchidOrmTypes["QueryTransform"]>,
 ) {
   return query.select({
     // The relation is chosen by its runtime name.
@@ -20,11 +21,8 @@ function selectRelation(
   } as any)
 }
 
-export const orm: OrchidOrm = {
-  Table: undefined as unknown as OrchidOrm["Table"],
-  Query: undefined as unknown as OrchidOrm["Query"],
-  QueryTransform: undefined as unknown as OrchidOrm["QueryTransform"],
-
+/** The Orchid implementation of the GraphQL resolver operations. */
+export const orm: OrmAdapter<OrchidOrmTypes> = {
   // Reflection
 
   getTableName(table) {

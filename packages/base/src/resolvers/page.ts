@@ -1,11 +1,11 @@
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmTypes } from "../orm/orm"
 import type { Paginator } from "../paginators/base"
 
 import type { FieldResolver } from "./field"
 import { parseFieldOptions } from "./field"
 import type { RelationResolverOptions } from "./relation"
 
-export function definePageResolver<Orm extends OrmAdapter, Context>(
+export function definePageResolver<Orm extends OrmTypes, Context>(
   paginator: Paginator<Orm, Context>,
   options: RelationResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {

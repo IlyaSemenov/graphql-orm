@@ -1,9 +1,7 @@
 import type { GetPageFn } from "../paginators/base"
 
-export type OrmModifier<Orm extends OrmAdapter> = (
-  query: Orm["Query"],
-  ...args: any[]
-) => Orm["Query"]
+/** A query modifier supplied by the ORM. */
+export type OrmModifier<Query> = (query: Query, ...args: any[]) => Query
 
 export interface SortOrder {
   field: string
@@ -18,56 +16,67 @@ export interface SelectRelationOptions<Query, Result> {
   modify: (subquery: Query) => Result
 }
 
-export interface OrmAdapter<Table = any, Query = any, QueryTransform = any> {
-  // Types
-
+/**
+ * The types of a table, a query, and a query transformed into a page for one ORM.
+ * Standalone resolver factories use the defaults until a concrete ORM is known.
+ */
+export interface OrmTypes<Table = any, Query = any, QueryTransform = any> {
   Table: Table
   Query: Query
   QueryTransform: QueryTransform
+}
 
+/** The operations used to resolve GraphQL selections with one ORM. */
+export interface OrmAdapter<Orm extends OrmTypes> {
   // Reflection
 
   /** ORM table -> db table */
-  getTableName(table: Table): string
+  getTableName(table: Orm["Table"]): string
 
   /** ORM table -> relation names */
-  getTableRelations(table: Table): string[]
+  getTableRelations(table: Orm["Table"]): string[]
 
   /** ORM table -> virtual fields */
-  getTableVirtualFields(table: Table): string[]
+  getTableVirtualFields(table: Orm["Table"]): string[]
 
-  getTableModifiers(table: Table): Record<string, OrmModifier<this>> | undefined
+  getTableModifiers(table: Orm["Table"]): Record<string, OrmModifier<Orm["Query"]>> | undefined
 
   /** ORM query -> db table */
-  getQueryTable(query: Query): string
+  getQueryTable(query: Orm["Query"]): string
 
   // Select
 
-  selectField(query: Query, opts: { field: string; as: string }): Query
+  selectField(query: Orm["Query"], opts: { field: string; as: string }): Orm["Query"]
 
-  selectRelation(query: Query, opts: SelectRelationOptions<Query, Query>): Query
+  selectRelation(
+    query: Orm["Query"],
+    opts: SelectRelationOptions<Orm["Query"], Orm["Query"]>,
+  ): Orm["Query"]
 
   /** Load a related page into the requested field on the parent. */
-  selectPaginatedRelation(query: Query, opts: SelectRelationOptions<Query, QueryTransform>): Query
+  selectPaginatedRelation(
+    query: Orm["Query"],
+    opts: SelectRelationOptions<Orm["Query"], Orm["QueryTransform"]>,
+  ): Orm["Query"]
 
   // Find
 
-  where(query: Query, field: string, op: string | undefined, value: any): Query
+  where(query: Orm["Query"], field: string, op: string | undefined, value: any): Orm["Query"]
 
   // Pagination helpers
 
   prepareCursorPagination(
-    query: Query,
+    query: Orm["Query"],
     options: { cursor?: string; fields?: SortOrder[]; limit: number },
-  ): { query: Query; getPage: GetPageFn }
+  ): { query: Orm["Query"]; getPage: GetPageFn }
 
-  setQueryPageResult(query: Query, getPage: GetPageFn): QueryTransform
+  setQueryPageResult(query: Orm["Query"], getPage: GetPageFn): Orm["QueryTransform"]
 
   // Misc
 
   /** Set ORM query to run callback afterwards */
-  runAfterQuery(query: Query, fn: (result: any) => any): Query
+  runAfterQuery(query: Orm["Query"], fn: (result: any) => any): Orm["Query"]
 
   /** Prevent `SELECT *` by explicitly selecting ID */
-  preventSelectAll(query: Query): Query
+  preventSelectAll(query: Orm["Query"]): Orm["Query"]
 }

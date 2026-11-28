@@ -1,11 +1,11 @@
 import type { FilterConfig } from "../filter"
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmTypes } from "../orm/orm"
 
 import type { FieldResolver, FieldResolverOptions } from "./field"
 import { parseFieldOptions } from "./field"
 import type { TableResolveModifier } from "./table"
 
-export interface RelationResolverOptions<Orm extends OrmAdapter, Context> extends Omit<
+export interface RelationResolverOptions<Orm extends OrmTypes, Context> extends Omit<
   FieldResolverOptions<Orm, Context>,
   "modify"
 > {
@@ -13,7 +13,7 @@ export interface RelationResolverOptions<Orm extends OrmAdapter, Context> extend
   modify?: TableResolveModifier<Orm, Context>
 }
 
-export function defineRelationResolver<Orm extends OrmAdapter, Context>(
+export function defineRelationResolver<Orm extends OrmTypes, Context>(
   options: RelationResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {
   const { tableField, filters, modify } = parseFieldOptions(options)

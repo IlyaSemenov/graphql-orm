@@ -1,7 +1,7 @@
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmAdapter, OrmTypes } from "../orm/orm"
 
-export function runAfterQuery<Orm extends OrmAdapter>(
-  orm: Orm,
+export function runAfterQuery<Orm extends OrmTypes>(
+  orm: OrmAdapter<Orm>,
   query: Orm["Query"],
   transform: (instance: any) => any,
 ): Orm["Query"] {

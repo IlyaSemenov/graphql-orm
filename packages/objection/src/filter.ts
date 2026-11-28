@@ -7,15 +7,18 @@ import type {
 import { filterQuery as _filterQuery } from "graphql-orm"
 import type { AnyQueryBuilder } from "objection"
 
-import type { ObjectionOrm } from "./orm/orm"
+import type { ObjectionOrmTypes } from "./orm/orm"
 import { orm } from "./orm/orm"
 
 export type { FilterValue }
 
-export type FilterQueryOptions<Context = undefined> = _FilterQueryOptions<ObjectionOrm, Context>
+export type FilterQueryOptions<Context = undefined> = _FilterQueryOptions<
+  ObjectionOrmTypes,
+  Context
+>
 
-export type FilterModifier<Context = undefined> = _FilterModifier<ObjectionOrm, Context>
-export type FilterModifiers<Context = undefined> = _FilterModifiers<ObjectionOrm, Context>
+export type FilterModifier<Context = undefined> = _FilterModifier<ObjectionOrmTypes, Context>
+export type FilterModifiers<Context = undefined> = _FilterModifiers<ObjectionOrmTypes, Context>
 
 export function filterQuery<Q extends AnyQueryBuilder, Context = undefined>(
   qb: Q,

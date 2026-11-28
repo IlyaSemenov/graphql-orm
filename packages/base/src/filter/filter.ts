@@ -1,4 +1,4 @@
-import type { OrmAdapter } from "../orm/orm"
+import type { OrmAdapter, OrmTypes } from "../orm/orm"
 import { isPlainObject } from "../utils/is-plain-object"
 
 // TODO: per-field definitions
@@ -8,7 +8,7 @@ export type FieldFilterScalarValue = null | string | number | boolean
 export type FieldFilterValue = FieldFilterScalarValue | Exclude<FieldFilterScalarValue, null>[]
 export type FilterValue = { [property: string]: FieldFilterValue } | null | undefined
 
-export type FilterQueryOptions<Orm extends OrmAdapter, Context = unknown> = {
+export type FilterQueryOptions<Orm extends OrmTypes, Context = unknown> = {
   modifiers?: FilterModifiers<Orm, Context>
 } & (Context extends undefined
   ? {
@@ -18,19 +18,19 @@ export type FilterQueryOptions<Orm extends OrmAdapter, Context = unknown> = {
       context: Context
     })
 
-export type FilterModifier<Orm extends OrmAdapter, Context> = (
+export type FilterModifier<Orm extends OrmTypes, Context> = (
   query: Orm["Query"],
   value: any,
   context: Context,
 ) => Orm["Query"]
 
-export type FilterModifiers<Orm extends OrmAdapter, Context> = Record<
+export type FilterModifiers<Orm extends OrmTypes, Context> = Record<
   string,
   FilterModifier<Orm, Context>
 >
 
-export function filterQuery<Orm extends OrmAdapter, Context>(
-  orm: Orm,
+export function filterQuery<Orm extends OrmTypes, Context>(
+  orm: OrmAdapter<Orm>,
   query: Orm["Query"],
   filter: FilterValue,
   options?: FilterQueryOptions<Orm, Context>,

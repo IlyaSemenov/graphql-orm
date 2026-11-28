@@ -2,20 +2,20 @@ import type { GraphResolveOptions, GraphResolverOptions, TableResolver } from "g
 import { GraphResolver } from "graphql-orm"
 import type { Query } from "orchid-orm"
 
-import type { OrchidOrm } from "../orm/orm"
+import type { OrchidOrmTypes } from "../orm/orm"
 import { orm } from "../orm/orm"
 
 export function createGraphResolver<Context = unknown>(
-  types: Record<string, TableResolver<OrchidOrm, Context>>,
-  options?: GraphResolverOptions<OrchidOrm, Context>,
+  types: Record<string, TableResolver<OrchidOrmTypes, Context>>,
+  options?: GraphResolverOptions<OrchidOrmTypes, Context>,
 ) {
   return new OrchidGraphResolver<Context>(types, options)
 }
 
-class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrm, Context> {
+class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrmTypes, Context> {
   constructor(
-    public readonly types: Record<string, TableResolver<OrchidOrm, Context>>,
-    public override readonly options: GraphResolverOptions<OrchidOrm, Context> = {},
+    public readonly types: Record<string, TableResolver<OrchidOrmTypes, Context>>,
+    public override readonly options: GraphResolverOptions<OrchidOrmTypes, Context> = {},
   ) {
     super(orm, types, options)
   }

@@ -1,5 +1,6 @@
 import { expectTypeOf, test } from "bun:test"
 
+import type { GraphQLResolveInfo } from "graphql"
 import * as r from "orchid-graphql"
 import { createBaseTable } from "orchid-orm"
 import { orchidORM } from "orchid-orm/postgres-js"
@@ -30,11 +31,21 @@ interface Post {
   tags: string[]
 }
 
-const graph = r.graph({
-  Post: r.table(db.post),
+interface Context {
+  postId: number
+}
+
+const graph = r.graph<Context>({
+  Post: r.table(db.post, {
+    modify(query, { context }) {
+      expectTypeOf(query).not.toBeAny()
+      expectTypeOf(context).toEqualTypeOf<Context>()
+      return query.where({ id: context.postId })
+    },
+  }),
 })
 
-const ctx = 0 as any
+declare const ctx: { info: GraphQLResolveInfo; context: Context }
 
 test("valid query type", () => {
   expectTypeOf(graph.resolve(db.post, ctx)).toEqualTypeOf<Promise<unknown>>()
@@ -65,4 +76,11 @@ test("query type inference", () => {
   void ((): Promise<Post> => graph.resolve(db.post.find(1), ctx))
   // @ts-expect-error find(1) query should not be allowed for Post[] return type
   void ((): Promise<Post[]> => graph.resolve(db.post.find(1), ctx))
+})
+
+test("resolvePage returns a transformed query", () => {
+  const page = graph.resolvePage(db.post, r.cursor(), ctx)
+  expectTypeOf(page).toMatchTypeOf<PromiseLike<unknown>>()
+  // @ts-expect-error a transformed Orchid query cannot be filtered
+  void page.where
 })

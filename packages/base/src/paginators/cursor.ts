@@ -1,4 +1,4 @@
-import type { OrmAdapter, SortOrder } from "../orm/orm"
+import type { OrmTypes, SortOrder } from "../orm/orm"
 
 import type { PaginateContext, Paginator } from "./base"
 
@@ -21,7 +21,7 @@ export interface CursorPaginatorPage<M> {
   cursor?: string
 }
 
-class CursorPaginator<Orm extends OrmAdapter, Context> implements Paginator<Orm, Context> {
+class CursorPaginator<Orm extends OrmTypes, Context> implements Paginator<Orm, Context> {
   readonly path = ["nodes"]
 
   readonly pageSize: number

@@ -1,4 +1,4 @@
-import type { OrmAdapter, OrmModifier } from "graphql-orm"
+import type { OrmAdapter, OrmModifier, OrmTypes } from "graphql-orm"
 import { runAfterQuery } from "graphql-orm"
 import type {
   AnyModelConstructor,
@@ -15,13 +15,11 @@ export function fieldRef(query: AnyQueryBuilder, field: string) {
   return ref(field).from(query.tableRefFor(query.modelClass() as typeof Model))
 }
 
-export type ObjectionOrm = OrmAdapter<AnyModelConstructor, AnyQueryBuilder, AnyQueryBuilder>
+/** The table and query types used by the Objection adapter. */
+export type ObjectionOrmTypes = OrmTypes<AnyModelConstructor, AnyQueryBuilder, AnyQueryBuilder>
 
-export const orm: ObjectionOrm = {
-  Table: undefined as unknown as ObjectionOrm["Table"],
-  Query: undefined as unknown as ObjectionOrm["Query"],
-  QueryTransform: undefined as unknown as ObjectionOrm["QueryTransform"],
-
+/** The Objection implementation of the GraphQL resolver operations. */
+export const orm: OrmAdapter<ObjectionOrmTypes> = {
   // Reflection
 
   getTableName(table) {
@@ -45,7 +43,7 @@ export const orm: ObjectionOrm = {
   getTableModifiers(table) {
     const modifiers = (table as ModelClass<Model>).modifiers
     return modifiers
-      ? Object.entries(modifiers).reduce<Record<string, OrmModifier<ObjectionOrm>>>(
+      ? Object.entries(modifiers).reduce<Record<string, OrmModifier<AnyQueryBuilder>>>(
           (modifiers, [field, modifier]) => {
             // Objection modifiers return void, convert them to return query
             if (typeof modifier === "function") {

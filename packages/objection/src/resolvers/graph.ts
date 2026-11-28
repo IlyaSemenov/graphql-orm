@@ -7,20 +7,20 @@ import type {
 import { GraphResolver } from "graphql-orm"
 import type { AnyQueryBuilder, Model, QueryBuilder } from "objection"
 
-import type { ObjectionOrm } from "../orm/orm"
+import type { ObjectionOrmTypes } from "../orm/orm"
 import { orm } from "../orm/orm"
 
 export function createGraphResolver<Context = unknown>(
-  types: Record<string, TableResolver<ObjectionOrm, Context>>,
-  options?: GraphResolverOptions<ObjectionOrm, Context>,
+  types: Record<string, TableResolver<ObjectionOrmTypes, Context>>,
+  options?: GraphResolverOptions<ObjectionOrmTypes, Context>,
 ) {
   return new ObjectionGraphResolver<Context>(types, options)
 }
 
-class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrm, Context> {
+class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrmTypes, Context> {
   constructor(
-    public readonly types: Record<string, TableResolver<ObjectionOrm, Context>>,
-    public override readonly options: GraphResolverOptions<ObjectionOrm, Context> = {},
+    public readonly types: Record<string, TableResolver<ObjectionOrmTypes, Context>>,
+    public override readonly options: GraphResolverOptions<ObjectionOrmTypes, Context> = {},
   ) {
     super(orm, types, options)
   }
@@ -34,7 +34,7 @@ class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrm, Contex
 
   override resolvePage<M extends Model, Query extends QueryBuilder<M, M[]>>(
     query: Query,
-    paginator: Paginator<ObjectionOrm, Context>,
+    paginator: Paginator<ObjectionOrmTypes, Context>,
     options: GraphResolveOptions<Context>,
   ) {
     return super.resolvePage(query, paginator, options) as QueryBuilder<M, any> // FIXME: infer paginator page type
