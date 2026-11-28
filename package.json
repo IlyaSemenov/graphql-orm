@@ -8,13 +8,13 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "bun run --filter '*' build",
+    "build": "bun run --workspaces build",
     "lint": "oxlint --fix && oxfmt",
     "lint:check": "oxlint && oxfmt --check",
     "prepare": "lefthook install",
     "release": "changesets-release",
-    "test": "bun run --filter '*' test",
-    "types": "bun run --filter '*' types"
+    "test": "bun run --workspaces test",
+    "types": "bun run --workspaces types"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
