@@ -9,5 +9,6 @@
       "objection-pagination": ["../objection-pagination/src"],
       "graphql-orm": ["../base/src"]
     }
-  }
+  },
+  "include": ["src/**/*.ts", "*.ts"]
 }
