@@ -33,7 +33,7 @@
     },
     "packages/objection": {
       "name": "objection-graphql-resolver",
-      "version": "7.7.0",
+      "version": "7.7.1",
       "dependencies": {
         "graphql-parse-resolve-info": "^4.13.0",
       },
@@ -63,7 +63,7 @@
     },
     "packages/orchid": {
       "name": "orchid-graphql",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "dependencies": {
         "graphql-parse-resolve-info": "^4.13.0",
         "orchid-pagination": "^2.4.2",

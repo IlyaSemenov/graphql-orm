@@ -1,6 +1,6 @@
 {
   "name": "objection-graphql-resolver",
-  "version": "7.7.0",
+  "version": "7.7.1",
   "description": "objection.js plugin: resolve GraphQL query using withGraphFetched",
   "homepage": "https://ilyasemenov.github.io/graphql-orm/objection/",
   "bugs": "https://github.com/IlyaSemenov/graphql-orm/issues",

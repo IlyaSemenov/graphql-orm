@@ -1,5 +1,18 @@
 # orchid-graphql
 
+## 2.1.0
+
+### Minor Changes
+
+- 474cd71: Suggest and check column, relation, and modifier names in string field mappings passed to `r.table`.
+
+### Patch Changes
+
+- 689e38e: Fix pagination when a query requests the cursor without selecting nodes.
+- 64afbeb: Reject scalar queries such as `count()` and `get()` in TypeScript when `graph.resolve` has no expected result type.
+- 689e38e: Include `undefined` in the TypeScript result of `graph.resolve` when its options allow a `path`, since the client can omit the field at that path.
+- c23edad: Infer the GraphQL context type from `r.graph<Context>` in model and table `transform` callbacks.
+
 ## 2.0.0
 
 ### Major Changes

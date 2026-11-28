@@ -1,6 +1,6 @@
 {
   "name": "orchid-graphql",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "orchid-orm plugin: resolve GraphQL query with Orchid ORM",
   "homepage": "https://ilyasemenov.github.io/graphql-orm/orchid/",
   "bugs": "https://github.com/IlyaSemenov/graphql-orm/issues",

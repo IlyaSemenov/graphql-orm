@@ -1,5 +1,13 @@
 # objection-graphql-resolver
 
+## 7.7.1
+
+### Patch Changes
+
+- 689e38e: Fix pagination when a query requests the cursor without selecting nodes.
+- 689e38e: Include `undefined` in the TypeScript result of `graph.resolve` when its options allow a `path`, since the client can omit the field at that path.
+- c23edad: Infer the GraphQL context type from `r.graph<Context>` in model and table `transform` callbacks.
+
 ## 7.7.0
 
 ### Minor Changes
