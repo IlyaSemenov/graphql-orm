@@ -11,6 +11,7 @@ export type {
 export { GraphResolver } from "./resolvers/graph"
 export { definePageResolver } from "./resolvers/page"
 export { defineRelationResolver } from "./resolvers/relation"
+export type { ResolveTree } from "./resolvers/resolve-tree"
 export type {
   SimpleFieldResolver,
   TableFilterModifier,

@@ -60,6 +60,26 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost
 
+      - name: Prepare consumer tests
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cp .github/graphql-consumer/package.json "$RUNNER_TEMP/consumer/"
+          rsync --relative \
+            packages/base/tests/graphql-selections.ts \
+            packages/{objection,orchid}/tests/main/{graphql-selections.test,resolve.type-test}.ts \
+            packages/{objection,orchid}/tests/setup/db.ts \
+            "$RUNNER_TEMP/consumer/"
+
+      - name: Test both packages with GraphQL 16 and 17
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost
+        run: |
+          for version in 16.0.0 17.0.0 17; do
+            npm install --install-links --strict-peer-deps "graphql@$version" "$GITHUB_WORKSPACE/packages/"{objection,orchid}
+            npm test
+          done
+
       - name: Build docs
         run: bun run docs:build
 

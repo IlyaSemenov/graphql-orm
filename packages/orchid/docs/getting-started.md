@@ -2,16 +2,16 @@
 
 ## Install
 
-Install the package with Orchid ORM, a PostgreSQL driver, and GraphQL:
+Install the package with Orchid ORM, a PostgreSQL driver, and GraphQL.js 16 or 17.
 
 ```sh
 npm i orchid-graphql orchid-orm postgres graphql
 ```
 
-The example below also uses Apollo Server and a GraphQL client:
+The example below uses GraphQL.js 16 with Apollo Server and a GraphQL client:
 
 ```sh
-npm i @apollo/server graphql-tag graphql-request
+npm i graphql@16 @apollo/server graphql-tag graphql-request
 ```
 
 It connects to the PostgreSQL database at `DATABASE_URL` and creates a `post` table there.

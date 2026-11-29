@@ -161,17 +161,20 @@ test("filters", async () => {
     await client.request(gql`
       {
         posts {
-          id
-          text
+          ...PostFields
           author {
             id
             name
+            # Each selection set must expand PostFields, even when the outer posts already used it.
             posts {
-              id
-              text
+              ...PostFields
             }
           }
         }
+      }
+      fragment PostFields on Post {
+        id
+        text
       }
     `),
   ).toMatchInlineSnapshot(`

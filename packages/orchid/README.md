@@ -18,10 +18,11 @@ See the [documentation](https://ilyasemenov.github.io/graphql-orm/orchid/).
 npm i orchid-graphql orchid-orm postgres graphql
 ```
 
-The example below also uses Apollo Server and a GraphQL client:
+The resolver supports GraphQL.js 16 and 17.
+The example below uses GraphQL.js 16 with Apollo Server and a GraphQL client:
 
 ```sh
-npm i @apollo/server graphql-tag graphql-request
+npm i graphql@16 @apollo/server graphql-tag graphql-request
 ```
 
 It connects to the PostgreSQL database at `DATABASE_URL` and creates a `post` table there.

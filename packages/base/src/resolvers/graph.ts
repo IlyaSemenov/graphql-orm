@@ -1,11 +1,11 @@
 import type { GraphQLResolveInfo, GraphQLSchema } from "graphql"
-import type { ResolveTree } from "graphql-parse-resolve-info"
-import { parseResolveInfo } from "graphql-parse-resolve-info"
 
 import type { FilterConfig } from "../filter"
 import type { OrmAdapter, OrmTypes } from "../orm/orm"
 import type { Paginator } from "../paginators/base"
 
+import { parseSelection } from "./parse-selection"
+import type { ResolveTree } from "./resolve-tree"
 import { findSubtree, getPageNodeTree, getSelectionType } from "./resolve-tree"
 import type { TableResolver, TableResolverOptions } from "./table"
 
@@ -62,7 +62,7 @@ export class GraphResolver<Orm extends OrmTypes, Context> {
   }
 
   _getResolveTree(info: GraphQLResolveInfo) {
-    return parseResolveInfo(info) as ResolveTree
+    return parseSelection(info)
   }
 
   _resolveType(query: Orm["Query"], context: GraphResolveContext<Context>): Orm["Query"] {

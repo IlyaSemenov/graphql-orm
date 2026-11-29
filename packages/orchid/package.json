@@ -41,7 +41,6 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "graphql-parse-resolve-info": "^4.13.0",
     "orchid-pagination": "^2.4.2"
   },
   "devDependencies": {
@@ -56,7 +55,7 @@
     "vitepress": "^1.6.4"
   },
   "peerDependencies": {
-    "graphql": "^16",
+    "graphql": "^16 || ^17",
     "orchid-orm": "^1.51.0"
   },
   "engines": {

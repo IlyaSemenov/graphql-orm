@@ -40,9 +40,6 @@
     "types": "bun check && bun check -p tests",
     "prepublishOnly": "bun run build"
   },
-  "dependencies": {
-    "graphql-parse-resolve-info": "^4.13.0"
-  },
   "devDependencies": {
     "@apollo/server": "^5.5.2",
     "@tsconfig/bun": "^1.0.12",
@@ -56,7 +53,7 @@
     "vitepress": "^1.6.4"
   },
   "peerDependencies": {
-    "graphql": "^16",
+    "graphql": "^16 || ^17",
     "objection": "^2 || ^3 || ^4"
   },
   "engines": {

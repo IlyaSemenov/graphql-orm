@@ -9,20 +9,27 @@ export interface NodeSelection {
   fields: string[]
 }
 
-/** Exercise the selection seen by the row modifier as well as the response produced by GraphQL. */
+/** Tests for the selection received by the row modifier and the response returned by GraphQL. */
 export function testGraphQLSelections(
   resolvePage: (info: GraphQLResolveInfo, selections: NodeSelection[]) => unknown,
 ) {
-  const schema = buildSchema(`
-    type Query { users: UserPage! }
-    type UserPage { nodes(limit: Int = 3): [User!]!, cursor: ID }
-    type User { id: Int!, name: String! }
-  `)
+  function createSchema(nodeArguments: string) {
+    return buildSchema(`
+      type Query { users: UserPage! }
+      type UserPage { nodes(${nodeArguments}): [User!]!, cursor: ID }
+      type User { id: Int!, name: String! }
+    `)
+  }
+  const schema = createSchema("limit: Int = 3")
 
-  async function execute(source: string, variableValues?: Record<string, unknown>) {
+  async function execute(
+    source: string,
+    variableValues?: Record<string, unknown>,
+    querySchema = schema,
+  ) {
     const selections: NodeSelection[] = []
     const result = await graphql({
-      schema,
+      schema: querySchema,
       source,
       variableValues,
       rootValue: {
@@ -45,6 +52,27 @@ export function testGraphQLSelections(
     ).toEqual({
       result: { data: { users: { nodes: [{ label: "Alice" }] } } },
       selections: [{ args: { limit: 1 }, fields: ["label"] }],
+    })
+  })
+
+  test("merges repeated root fields and overlapping fragments by response name", async () => {
+    const source = `
+      query {
+        page: users { nodes { ...UserId } }
+        page: users { nodes { ... on User { ...UserId label: name } } }
+      }
+      fragment UserId on User { id }
+    `
+    expect(await execute(source)).toEqual({
+      result: { data: { page: { nodes: [{ id: 1, label: "Alice" }] } } },
+      selections: [{ args: { limit: 3 }, fields: ["id", "label"] }],
+    })
+  })
+
+  test("accepts response names inherited from Object.prototype", async () => {
+    expect(await execute("{ users { nodes { constructor: name } } }")).toEqual({
+      result: { data: { users: { nodes: [{ constructor: "Alice" }] } } },
+      selections: [{ args: { limit: 3 }, fields: ["constructor"] }],
     })
   })
 
@@ -76,6 +104,14 @@ export function testGraphQLSelections(
     expect(await execute("{ users { cursor } }")).toEqual({
       result: { data: { users: { cursor: null } } },
       selections: [{ args: withNodes.selections[0]!.args, fields: [] }],
+    })
+  })
+
+  test("omitted nodes keep optional defaults when the field also declares a required argument", async () => {
+    const requiredSchema = createSchema("filter: String!, limit: Int = 3")
+    expect(await execute("{ users { cursor } }", undefined, requiredSchema)).toEqual({
+      result: { data: { users: { cursor: null } } },
+      selections: [{ args: { limit: 3 }, fields: [] }],
     })
   })
 }

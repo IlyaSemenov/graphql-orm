@@ -1,6 +1,15 @@
 import type { GraphQLSchema } from "graphql"
-import { getNamedType, isInterfaceType, isObjectType } from "graphql"
-import type { ResolveTree } from "graphql-parse-resolve-info"
+import { getNamedType, isInterfaceType, isObjectType, isRequiredArgument, Kind } from "graphql"
+// GraphQL.js 16.0 exports this helper only from its execution module.
+import { getArgumentValues } from "graphql/execution/values.js"
+
+/** A selected field with its coerced arguments and its child fields keyed by type and response name. */
+export interface ResolveTree {
+  name: string
+  alias: string
+  args: Record<string, Record<string, any> | string | number | boolean | undefined | null>
+  fieldsByTypeName: Record<string, Record<string, ResolveTree>>
+}
 
 /** The GraphQL type of a selection, which the resolver treats as a single object type at each level. */
 export function getSelectionType(tree: ResolveTree): string {
@@ -9,7 +18,9 @@ export function getSelectionType(tree: ResolveTree): string {
 
 /** Match both names because another field can use the requested field name as its alias. */
 function findSelectedField(tree: ResolveTree, field: string): ResolveTree | undefined {
-  const selected = tree.fieldsByTypeName[getSelectionType(tree)]?.[field]
+  const fields = tree.fieldsByTypeName[getSelectionType(tree)]
+  if (!fields || !Object.prototype.hasOwnProperty.call(fields, field)) return undefined
+  const selected = fields[field]
   return selected?.name === field ? selected : undefined
 }
 
@@ -57,15 +68,17 @@ function createEmptyFieldSelection(
   if (!definition) {
     throw new Error(`Unknown pagination field ${type}.${field}.`)
   }
+  // Coercion rejects missing required arguments, so only optional arguments supply defaults for an omitted page field.
+  const optionalDefinition = Object.create(definition, {
+    args: { value: definition.args.filter(arg => !isRequiredArgument(arg)) },
+  })
   return {
     name: field,
     alias: field,
-    // Row modifiers see the same schema defaults as when the client selects the field without arguments.
-    args: Object.fromEntries(
-      definition.args
-        .filter(arg => arg.defaultValue !== undefined)
-        .map(arg => [arg.name, arg.defaultValue]),
-    ) as ResolveTree["args"],
+    args: getArgumentValues(optionalDefinition, {
+      kind: Kind.FIELD,
+      name: { kind: Kind.NAME, value: field },
+    }) as ResolveTree["args"],
     fieldsByTypeName: { [getNamedType(definition.type).name]: {} },
   }
 }

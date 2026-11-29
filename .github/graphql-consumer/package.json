@@ -1,0 +1,19 @@
+{
+  "name": "graphql-consumer-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:esm && npm run test:cjs && npm run types && bun test",
+    "test:esm": "node --input-type=module -e 'import \"objection-graphql-resolver\"; import \"orchid-graphql\"'",
+    "test:cjs": "node -e 'require(\"objection-graphql-resolver\"); require(\"orchid-graphql\")'",
+    "types": "bun check --noEmit --module preserve --target esnext --strict --skipLibCheck packages/*/tests/main/*.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "postgres": "^4.1.1",
+    "sqlite3": "^6.0.1"
+  },
+  "allowScripts": {
+    "sqlite3": true
+  }
+}

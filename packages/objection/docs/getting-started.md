@@ -2,16 +2,16 @@
 
 ## Install
 
-Install the package with Objection.js, Knex, and GraphQL:
+Install the package with Objection.js, Knex, and GraphQL.js 16 or 17.
 
 ```sh
 npm i objection-graphql-resolver objection knex graphql
 ```
 
-The example below also uses Apollo Server, an SQLite driver, and a GraphQL client:
+The example below uses GraphQL.js 16 with Apollo Server, an SQLite driver, and a GraphQL client:
 
 ```sh
-npm i @apollo/server graphql-tag sqlite3 graphql-request
+npm i graphql@16 @apollo/server graphql-tag sqlite3 graphql-request
 ```
 
 ## Minimal all-in-one example
