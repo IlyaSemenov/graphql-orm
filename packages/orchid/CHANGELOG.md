@@ -1,5 +1,11 @@
 # orchid-graphql
 
+## 2.2.0
+
+### Minor Changes
+
+- f1618e7: Support GraphQL.js 17 alongside GraphQL.js 16.
+
 ## 2.1.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # objection-graphql-resolver
 
+## 7.8.0
+
+### Minor Changes
+
+- f1618e7: Support GraphQL.js 17 alongside GraphQL.js 16.
+
 ## 7.7.1
 
 ### Patch Changes
