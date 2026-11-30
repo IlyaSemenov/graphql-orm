@@ -22,7 +22,7 @@
     "@arethetypeswrong/core": "^0.18.5",
     "@changesets/cli": "^3.1.0",
     "@ilyasemenov/oxc-config": "^0.1.3",
-    "changesets-release": "^2.3.1",
+    "changesets-release": "^2.4.1",
     "graphql-orm": "workspace:*",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",

@@ -7,7 +7,7 @@
         "@arethetypeswrong/core": "^0.18.5",
         "@changesets/cli": "^3.1.0",
         "@ilyasemenov/oxc-config": "^0.1.3",
-        "changesets-release": "^2.3.1",
+        "changesets-release": "^2.4.1",
         "graphql-orm": "workspace:*",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.95.0",
@@ -696,7 +696,7 @@
 
     "ccount": ["ccount@2.0.1", "", {}, "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg=="],
 
-    "changesets-release": ["changesets-release@2.3.1", "", { "bin": { "changesets-release": "dist/cli.mjs" } }, "sha512-fVVaPk97fW1j03qdJH1XyTAB1xk2QBx6catnfCVg8Sw2IzFCERSu6gVZHDyjoz22+7tvzMHiKq+HR3amY8gXcQ=="],
+    "changesets-release": ["changesets-release@2.4.1", "", { "bin": { "changesets-release": "dist/cli.mjs" } }, "sha512-jCDQSSVe23J0OI5B9yFrZMOdy8TXxi8sLhiJjUwFm5uUjLV5ShAH01zZHJMfTtAsS7w8WBnuflE8T3KdvG2KTA=="],
 
     "character-entities-html4": ["character-entities-html4@2.1.0", "", {}, "sha512-1v7fgQRj6hnSwFpq1Eu0ynr/CDEw0rXo2B61qXrLNdHZmPKgb7fqS1a2JwF0rISo9q77jDI8VMEHoApn8qDoZA=="],
 
