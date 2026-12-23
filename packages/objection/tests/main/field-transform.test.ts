@@ -10,9 +10,26 @@ import { setup } from "../setup"
 class UserModel extends Model {
   static tableName = "user"
 
+  static get relationMappings() {
+    return {
+      posts: {
+        relation: Model.HasManyRelation,
+        modelClass: PostModel,
+        join: { from: "user.id", to: "post.user_id" },
+      },
+    }
+  }
+
   declare id?: number
   declare name?: string
   declare password?: string
+}
+
+class PostModel extends Model {
+  static tableName = "post"
+
+  declare id?: number
+  declare user_id?: number
 }
 
 const schema = gql`
@@ -21,12 +38,26 @@ const schema = gql`
     name: String!
     # empty if not allowed
     password: String
+    summary: String!
+    masked_name: String!
+    masked_name_copy: String!
+    posts: PostPage!
+  }
+
+  type Post {
+    id: Int!
+  }
+
+  type PostPage {
+    nodes: [Post!]!
   }
 
   type Query {
     user(id: Int!): User
   }
 `
+
+const maskedName = r.field({ tableField: "name", transform: () => "***" })
 
 const graph = r.graph<{ userId: string }>({
   User: r.model(UserModel, {
@@ -42,8 +73,21 @@ const graph = r.graph<{ userId: string }>({
           }
         },
       }),
+      summary: r.field({
+        tableField: "name",
+        transform: (name, user) => `${name}, posts on the page: ${user.posts.nodes.length}`,
+      }),
+      masked_name: (query, context) =>
+        maskedName(query, context).runAfter((user: any) => {
+          user.masked_name_copy = user.masked_name
+          return user
+        }),
+      // Set by the hook of masked_name.
+      masked_name_copy: query => query,
+      posts: r.page(r.cursor({ fields: ["id"], take: 2 })),
     },
   }),
+  Post: r.model(PostModel),
 })
 
 const resolvers: Resolvers = {
@@ -60,6 +104,10 @@ await knex.schema.createTable("user", table => {
   table.increments("id").notNullable().primary()
   table.string("name").notNullable()
   table.string("password").notNullable()
+})
+await knex.schema.createTable("post", table => {
+  table.increments("id").notNullable().primary()
+  table.integer("user_id").notNullable().references("user.id")
 })
 
 test("field transform", async () => {
@@ -116,5 +164,55 @@ test("field transform", async () => {
     "return own password to user",
   ).toEqual({
     user: { id: 1, name: "Alice", password: "secret" },
+  })
+})
+
+test("field transform reads a page selected after its field", async () => {
+  await UserModel.query().insert({ name: "Alice", password: "secret" })
+  await PostModel.query().insertGraph([{ user_id: 1 }, { user_id: 1 }, { user_id: 1 }])
+
+  expect(
+    await client.request(gql`
+      {
+        user(id: 1) {
+          summary
+          posts {
+            nodes {
+              id
+            }
+          }
+        }
+      }
+    `),
+  ).toEqual({
+    user: {
+      summary: "Alice, posts on the page: 2",
+      posts: { nodes: [{ id: 1 }, { id: 2 }] },
+    },
+  })
+})
+
+test("hook of a custom field resolver reads the transformed value", async () => {
+  const { id } = await UserModel.query().insert({ name: "Alice", password: "secret" })
+
+  expect(
+    await client.request(
+      gql`
+        query ($id: Int!) {
+          user(id: $id) {
+            masked_name
+            masked_name_copy
+            posts {
+              nodes {
+                id
+              }
+            }
+          }
+        }
+      `,
+      { id },
+    ),
+  ).toEqual({
+    user: { masked_name: "***", masked_name_copy: "***", posts: { nodes: [] } },
   })
 })

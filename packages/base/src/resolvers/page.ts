@@ -5,13 +5,21 @@ import type { FieldResolver } from "./field"
 import { parseFieldOptions } from "./field"
 import type { RelationResolverOptions } from "./relation"
 
+// A registered symbol, so that the CommonJS and ES module builds of a package recognize the resolvers of each other.
+const pageResolverMark = Symbol.for("graphql-orm.pageResolver")
+
+/** Tells whether a field resolver comes from `definePageResolver`; a function that wraps such a resolver does not count. */
+export function isPageResolver(resolver: FieldResolver<any, any>): boolean {
+  return pageResolverMark in resolver
+}
+
 export function definePageResolver<Orm extends OrmTypes, Context>(
   paginator: Paginator<Orm, Context>,
   options: RelationResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {
   const { tableField, modify } = parseFieldOptions(options)
 
-  return function resolve(query, context) {
+  const resolver: FieldResolver<Orm, Context> = (query, context) => {
     const { graph, field } = context
     return graph.orm.selectPaginatedRelation(query, {
       relation: tableField || field,
@@ -22,4 +30,5 @@ export function definePageResolver<Orm extends OrmTypes, Context>(
       },
     })
   }
+  return Object.defineProperty(resolver, pageResolverMark, { value: true })
 }

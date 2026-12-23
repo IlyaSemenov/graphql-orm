@@ -6,6 +6,7 @@ import { runAfterQuery } from "../utils/run-after"
 import type { FieldResolver } from "./field"
 import { defineFieldResolver } from "./field"
 import type { GraphResolveContext, GraphResolver } from "./graph"
+import { isPageResolver } from "./page"
 import { defineRelationResolver } from "./relation"
 
 /** Options for resolving a GraphQL type from a table. */
@@ -115,7 +116,7 @@ export class TableResolver<Orm extends OrmTypes, Context> {
       query = modify(query, context)
     }
 
-    for (const subtree of Object.values(tree.fieldsByTypeName[type]!)) {
+    const selectedFields = Object.values(tree.fieldsByTypeName[type]!).map(subtree => {
       const field = subtree.name
       const r: FieldResolver<Orm, Context> | undefined =
         this.tableFieldResolvers?.[field] ||
@@ -123,9 +124,15 @@ export class TableResolver<Orm extends OrmTypes, Context> {
       if (!r) {
         throw new Error(`No field resolver defined for field ${type}.${field}.`)
       }
-      if (r) {
-        query = r(query, { ...context, tree: subtree, field })
-      }
+      return { field, subtree, resolver: r }
+    })
+    // Objection restores paginated relations in query hooks.
+    // Register these hooks before field transforms so they can read the pages.
+    selectedFields.sort(
+      (a, b) => Number(isPageResolver(b.resolver)) - Number(isPageResolver(a.resolver)),
+    )
+    for (const { field, subtree, resolver } of selectedFields) {
+      query = resolver(query, { ...context, tree: subtree, field })
     }
 
     const filter = context.tree.args?.filter
