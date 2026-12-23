@@ -7,6 +7,7 @@
 
 ## Later
 
+- [Package for kern-orm](backlog/kern-orm-package.md): a third public package, after kern-orm reaches 1.0.
 - [Filters on pages](backlog/filters-on-pages.md): the `filter` argument of a paginated field is ignored.
 - [Aliased fields](backlog/aliased-fields.md): a client alias of a page's `nodes` or of a field resolved with `path` breaks resolution.
 - [Relation transform](backlog/relation-transform.md): the `transform` callback of `r.relation` is never called.
