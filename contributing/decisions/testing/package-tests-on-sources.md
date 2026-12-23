@@ -14,8 +14,10 @@ The tests in `tests/` of a public package, except the package test, import it by
 ```
 
 So the tests see only what `src/index.ts` exports and run without a build.
-The package test, `tests/package/consumer.package-test.ts`, which the `test:package` script runs after the build, checks the packed package instead: a consumer project that installs it emits the declarations of its modules, type-checks their use with the pinned and the minimum TypeScript, and resolves a GraphQL query on Node.js and Bun.
-The test workflow also installs both packages into a consumer project, `.github/graphql-consumer/`, loads them as ESM and CommonJS, and runs and type-checks the tests of GraphQL selections and resolvers there with several versions of GraphQL.js.
+The package test, `tests/package/consumer.package-test.ts`, which the `test:package` script runs after the build, checks the packed package instead, with each version of GraphQL.js that [supported versions](../../conventions/supported-versions.md) list.
+The consumer project links the dependencies that the repository has installed, so the package cannot import an undeclared one, and the test fails when their versions do not fit the ranges that the package declares.
+The test emits the declarations of the consumer modules and type-checks their use, resolves GraphQL queries on Node.js and Bun, and loads the package as CommonJS.
+It repeats the type checks with the minimum TypeScript only for the latest major of GraphQL.js.
 publint and attw of the build check `package.json` and the resolution of the declarations.
 
 The alternatives:

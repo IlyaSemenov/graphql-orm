@@ -27,15 +27,29 @@ export const paginator = r.cursor({ take: 10 })
 export const page = r.page(paginator)
 export const relation = r.relation({ filters: true })
 export const upperCase = r.field({ transform: (value: string) => value.toUpperCase() })
-export const user = r.table(db.user, { fields: { id: true, name: upperCase } })
+
+/** Arguments and selected fields received by the row modifier, keyed by field name. */
+export const selections: Record<string, { args: unknown; fields: string[] }> = {}
+
+export const user = r.table(db.user, {
+  fields: { id: true, name: upperCase },
+  modify(query, { tree }) {
+    selections[tree.name] = { args: tree.args, fields: Object.keys(tree.fieldsByTypeName.User!) }
+    return query
+  },
+})
 export const graph = r.graph({ User: user })
 
 export async function resolveUsers(context: unknown, info: GraphQLResolveInfo) {
-  return await graph.resolve(db.user, { context, info })
+  return await graph.resolve(db.user, { context, info, filters: true })
 }
 
-/** Calls `callback` with a user in the database, then closes the connection. */
-export async function runWithUser<T>(name: string, callback: () => Promise<T>): Promise<T> {
+export async function resolveUserPage(context: unknown, info: GraphQLResolveInfo) {
+  return await graph.resolvePage(db.user.order("id"), paginator, { context, info })
+}
+
+/** Calls `callback` with users in the database, then closes the connection. */
+export async function runWithUsers<T>(names: string[], callback: () => Promise<T>): Promise<T> {
   try {
     return await db.$transaction(async () => {
       // The transaction drops the temporary table, so the database stays unchanged.
@@ -45,7 +59,7 @@ export async function runWithUser<T>(name: string, callback: () => Promise<T>): 
           name text NOT NULL
         ) ON COMMIT DROP
       `
-      await db.user.create({ name })
+      await db.user.createMany(names.map(name => ({ name })))
       return await callback()
     })
   } finally {

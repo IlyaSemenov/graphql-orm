@@ -5,8 +5,10 @@ import { join } from "node:path"
 import { testPackageConsumer } from "../../../base/tests/package-consumer"
 
 testPackageConsumer({
-  packageRoot: join(import.meta.dir, "../.."),
-  fixtures: join(import.meta.dir, "fixtures"),
-  install: ["knex", "sqlite3"],
-  output: { data: { users: [{ id: 1, name: "ALICE" }] } },
+  fixtures: join(import.meta.dirname, "fixtures"),
+  dependencies: { knex: "knex", sqlite3: "sqlite3" },
+  checkOptions: {
+    // Objection.js loads the types of Node.js, which have an error with `exactOptionalPropertyTypes`.
+    ignoreDependencyErrors: ["@types/node"],
+  },
 })

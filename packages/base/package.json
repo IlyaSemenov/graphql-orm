@@ -12,6 +12,7 @@
   "devDependencies": {
     "@tsconfig/bun": "^1.0.12",
     "@types/bun": "^1.5.0",
+    "graphql": "^16.15.0",
     "vitepress": "^1.6.4"
   },
   "peerDependencies": {

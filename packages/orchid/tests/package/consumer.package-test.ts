@@ -5,8 +5,11 @@ import { join } from "node:path"
 import { testPackageConsumer } from "../../../base/tests/package-consumer"
 
 testPackageConsumer({
-  packageRoot: join(import.meta.dir, "../.."),
-  fixtures: join(import.meta.dir, "fixtures"),
-  install: ["postgres"],
-  output: { data: { users: [{ id: 1, name: "ALICE" }] } },
+  fixtures: join(import.meta.dirname, "fixtures"),
+  dependencies: { postgres: "postgres" },
+  checkOptions: {
+    // The column types of Orchid ORM do not fit its own table type with this option.
+    compilerOptions: { exactOptionalPropertyTypes: false },
+    ignoreDependencyErrors: ["pqb", "postgres"],
+  },
 })
