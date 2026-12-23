@@ -61,19 +61,11 @@ const graph = r.graph<Context>({
 This check uses only the viewer's context.
 If a check also needs a column of the row, select that column explicitly.
 
-::: warning Currently broken
-`transform` is not applied when the type is loaded through a relation, such as `posts { author { email } }`, so the client gets the value unmasked.
-Until it works, check the permission in a GraphQL resolver of the field instead:
+Clients can decode a [page cursor](./pagination) to read the original values of its sort columns, even when `transform` masks them in the response.
+Do not order pages by a column whose values the viewer may not see.
 
-```ts
-const resolvers = {
-  User: {
-    email: (user, _args, context) => (context.isAdmin ? user.email : null),
-  },
-}
-```
-
-:::
+On root queries, Orchid ORM calls `afterQuery` hooks before masking, and it skips these hooks on relation queries.
+Use `query.transform` to process masked values in both cases.
 
 ## Limit filters
 

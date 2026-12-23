@@ -2,7 +2,6 @@
 
 ## Next
 
-- [Orchid field transform through relations](backlog/orchid-field-transform-through-relations.md): `r.field({ transform })` is skipped when the type is loaded through a relation, which leaks values the transform masks.
 - [Objection relation pages under lists](backlog/objection-relation-pages-under-lists.md): a paginated relation gives every parent of a list the same page.
 
 ## Later
@@ -16,4 +15,4 @@
 - [Orchid deep relation chains](backlog/orchid-deep-relation-chains.md): Orchid ORM fails on deep chains of the same relations.
 - [Maximum page size](backlog/maximum-page-size.md): a server-side limit of the client's `take`.
 - [Filter keys of hidden fields](backlog/filter-keys-of-hidden-fields.md): filters can reference columns that `fields` hides.
-- [Table transform tests](backlog/table-transform-tests.md): the table resolver's `transform` option is untested and undocumented.
+- [Table transform tests](backlog/table-transform-tests.md): the table resolver's `transform` option is undocumented and tested only in part.

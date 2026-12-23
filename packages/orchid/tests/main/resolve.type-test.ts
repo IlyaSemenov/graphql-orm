@@ -99,9 +99,9 @@ test("only row queries can be resolved without an expected result type", () => {
   void graph.resolve(db.post.pluck("text"), ctx)
 })
 
-test("resolvePage returns a transformed query", () => {
+test("resolvePage returns a promise", () => {
   const page = graph.resolvePage(db.post, r.cursor(), ctx)
-  expectTypeOf(page).toMatchTypeOf<PromiseLike<unknown>>()
-  // @ts-expect-error a transformed Orchid query cannot be filtered
+  expectTypeOf(page).toEqualTypeOf<Promise<any>>()
+  // @ts-expect-error a page is not an Orchid query
   void page.where
 })

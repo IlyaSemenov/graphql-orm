@@ -104,8 +104,8 @@ const graph = r.graph({
 ```
 
 `transform` may return a promise.
-`instance` is the object with its other selected columns, and the `context` property of the third argument holds the GraphQL context.
+The `context` property of the third argument holds the GraphQL context.
 
-::: warning Currently broken
-`transform` is not applied when the type is loaded through a relation, such as `user { posts { preview } }`.
-:::
+`instance` is the object with the other columns, relations, and pages that the client selected.
+When `transform` starts, the other columns still hold the values from the database, even if they have a `transform` of their own.
+The transforms of fields and tables have already run on the related objects, including the nodes of pages.
