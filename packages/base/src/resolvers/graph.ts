@@ -14,6 +14,7 @@ export type GraphResolverOptions<Orm extends OrmTypes, Context> = Pick<
   "allowAllFields" | "allowAllFilters"
 >
 
+/** Options for resolving a GraphQL request with a graph. */
 export interface GraphResolveOptions<
   Context,
   Path extends string[] | undefined = string[] | undefined,

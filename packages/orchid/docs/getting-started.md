@@ -8,6 +8,8 @@ Install the package with Orchid ORM, a PostgreSQL driver, and GraphQL.js 16 or 1
 npm i orchid-graphql orchid-orm postgres graphql
 ```
 
+The type definitions require TypeScript 6.0 or newer.
+
 The example below uses GraphQL.js 16 with Apollo Server and a GraphQL client:
 
 ```sh

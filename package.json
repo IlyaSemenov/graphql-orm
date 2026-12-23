@@ -16,6 +16,7 @@
     "prepare": "lefthook install",
     "release": "changesets-release",
     "test": "bun run --workspaces test",
+    "test:package": "bun run --workspaces test:package",
     "types": "bun run --workspaces types"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "publint": "^0.3.25",
     "tsdown": "^0.23.11",
     "typescript": "^7.1.2",
+    "typescript-6": "npm:typescript@6.0.3",
     "vitepress": "^1.6.4"
   },
   "packageManager": "bun@1.5.0",

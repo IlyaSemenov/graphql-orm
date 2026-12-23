@@ -22,6 +22,7 @@ The tests of `packages/orchid` need a PostgreSQL database at `DATABASE_URL`; the
 - `types`: type-checks the sources and the tests.
 - `lint`: lints and formats the code of the whole repository, fixing what it can; run it in the root directory.
 - `build`: builds the public packages into their `dist/`.
+- `test:package`: builds the public packages and tests each as a consumer installs it.
 - `docs:build`: builds the documentation sites into `docs/.vitepress/dist/`; run it in the root directory, because the build of the root site empties the output of the packages' sites.
 - `docs:dev`: serves the documentation site of a public package and reloads it on changes; run it in the directory of the package.
 
@@ -32,6 +33,7 @@ The tests of `packages/orchid` need a PostgreSQL database at `DATABASE_URL`; the
   - [Documentation](contributing/conventions/documentation.md): where to record knowledge, and how to write each kind of document.
   - [User documentation](contributing/conventions/documentation/user-documentation.md): how to write the documentation of the packages for their users.
   - [Testing](contributing/conventions/testing.md): where to place tests and how to write them.
+  - [Supported versions](contributing/conventions/supported-versions.md): how to change the supported versions of TypeScript, Node.js, and the peer dependencies.
 - [Decisions](contributing/decisions.md): trade-offs between designs, to weigh before proposing another design.
 - [Backlog](backlog.md): work to do, ideas, and questions to research.
 - [Changesets](.changeset/README.md): how to describe a user-visible change for its release.

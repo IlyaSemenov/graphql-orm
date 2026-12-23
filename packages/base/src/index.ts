@@ -1,7 +1,8 @@
 export * from "./filter"
 export type { OrmAdapter, OrmModifier, OrmTypes, SelectRelationOptions, SortOrder } from "./orm/orm"
-export type { Paginator } from "./paginators/base"
+export type { PaginateContext, Paginator } from "./paginators/base"
 export { defineCursorPaginator } from "./paginators/cursor"
+export type { FieldResolveContext } from "./resolvers/field"
 export { defineFieldResolver } from "./resolvers/field"
 export type {
   GraphResolveContext,

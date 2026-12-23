@@ -8,6 +8,7 @@ import { defineFieldResolver } from "./field"
 import type { GraphResolveContext, GraphResolver } from "./graph"
 import { defineRelationResolver } from "./relation"
 
+/** Options for resolving a GraphQL type from a table. */
 export interface TableResolverOptions<Orm extends OrmTypes, Context> {
   /** allow to resolve all table fields without explicitly listing them */
   allowAllFields?: boolean
@@ -30,6 +31,7 @@ export type TableResolveModifier<Orm extends OrmTypes, Context> = (
   context: TableResolveContext<Orm, Context>,
 ) => Orm["Query"]
 
+/** The context passed to table resolver callbacks. */
 export interface TableResolveContext<
   Orm extends OrmTypes,
   Context,

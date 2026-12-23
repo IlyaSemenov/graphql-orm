@@ -19,6 +19,7 @@ export type FieldResolveModifier<Orm extends OrmTypes, Context> = (
   context: FieldResolveContext<Orm, Context>,
 ) => Orm["Query"]
 
+/** The context passed to field resolver callbacks. */
 export interface FieldResolveContext<Orm extends OrmTypes, Context> extends TableResolveContext<
   Orm,
   Context

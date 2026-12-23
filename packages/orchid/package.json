@@ -37,6 +37,7 @@
     "docs:dev": "vitepress dev docs",
     "docs:preview": "vitepress preview docs",
     "test": "bun test",
+    "test:package": "bun run build && bun test ./tests/package/consumer.package-test.ts",
     "types": "bun check && bun check -p tests",
     "prepublishOnly": "bun run build"
   },

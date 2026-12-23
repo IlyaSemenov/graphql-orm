@@ -8,6 +8,8 @@ Install the package with Objection.js, Knex, and GraphQL.js 16 or 17.
 npm i objection-graphql-resolver objection knex graphql
 ```
 
+The type definitions require TypeScript 6.0 or newer.
+
 The example below uses GraphQL.js 16 with Apollo Server, an SQLite driver, and a GraphQL client:
 
 ```sh

@@ -9,6 +9,8 @@
 - Give each kind of test a file suffix that tells which script runs it:
   - `*.test.ts`: runtime tests, which the `test` script runs.
   - `*.type-test.ts`: compile-only type tests, which only the `types` script checks.
+  - `*.package-test.ts`: the package test, which the `test:package` script runs after the build.
+- Export a value of every new kind that users create with a package, such as a new resolver, from `tests/package/fixtures/resolvers.ts` of the package, so that the package test emits its declaration.
 
 ## Writing tests
 

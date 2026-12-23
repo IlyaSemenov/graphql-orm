@@ -6,4 +6,15 @@ export { defineCursorPaginator as cursor, defineCursorPaginator } from "graphql-
 export { defineFieldResolver, defineFieldResolver as field } from "graphql-orm"
 export { definePageResolver, definePageResolver as page } from "graphql-orm"
 export { defineRelationResolver, defineRelationResolver as relation } from "graphql-orm"
-export type { ResolveTree } from "graphql-orm"
+export type {
+  FieldResolveContext,
+  GraphResolveOptions,
+  OrmAdapter,
+  OrmTypes,
+  PaginateContext,
+  Paginator,
+  ResolveTree,
+  SortOrder,
+  TableResolveContext,
+  TableResolverOptions,
+} from "graphql-orm"

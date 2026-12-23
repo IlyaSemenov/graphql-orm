@@ -3,6 +3,7 @@ import type { GetPageFn } from "../paginators/base"
 /** A query modifier supplied by the ORM. */
 export type OrmModifier<Query> = (query: Query, ...args: any[]) => Query
 
+/** A field that orders a query, with its direction. */
 export interface SortOrder {
   field: string
   dir: "ASC" | "DESC"

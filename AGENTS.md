@@ -15,7 +15,7 @@ Before starting a task, find the documents that cover it in the [project documen
 - Keep production code inside each package's `src/` directory.
 - Name a directory of one concept in the singular, such as `filter/`, and a directory of like items in the plural, such as `resolvers/`.
 - Keep each package's `src/index.ts` limited to explicit public exports.
-- Export from `src/index.ts` every type that the inferred types of public values reference, so that the declarations of a consumer module can name them.
+- Export from `src/index.ts` every type that the inferred types of public values reference, so that the declarations of a consumer module can name them; the package test emits such declarations.
 - Treat public package exports, supported Node.js versions, and ESM/CommonJS availability as public contracts.
 
 ## Design
@@ -68,6 +68,6 @@ Before starting a task, find the documents that cover it in the [project documen
 
 - Run the affected package's `types` script when types or TypeScript configuration change.
 - Run the affected package's `test` script when behavior changes.
-- Run the affected package's `build` script when package exports, declarations, or supported runtimes change.
+- Run the affected package's `test:package` script when package exports, declarations, the build configuration, or supported versions change; it builds the package first.
 - Run the root `docs:build` script when site pages or the VitePress configuration change.
 - Run `bun dedupe` after changing dependencies: the test workflow fails when `bun.lock` has duplicate versions.

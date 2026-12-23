@@ -52,8 +52,10 @@ jobs:
       - name: Lint packages
         run: bun run lint:check
 
-      - name: Build packages
-        run: bun run build
+      - name: Build and test packed packages
+        run: bun run test:package
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost
 
       - name: Typecheck packages
         run: bun run types
