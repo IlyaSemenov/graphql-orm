@@ -9,7 +9,7 @@
     "types": "bun check --noEmit --module preserve --target esnext --strict --skipLibCheck packages/*/tests/main/*.ts"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "postgres": "^4.1.1",
     "sqlite3": "^6.0.1"
   },

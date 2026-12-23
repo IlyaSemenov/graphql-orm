@@ -46,7 +46,7 @@
   "devDependencies": {
     "@apollo/server": "^5.5.2",
     "@tsconfig/bun": "^1.0.12",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "graphql": "^16.15.0",
     "graphql-request": "^7.4.0",
     "graphql-tag": "^2.12.7",
