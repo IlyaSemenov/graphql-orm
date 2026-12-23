@@ -27,7 +27,7 @@
     "graphql-16": "npm:graphql@16.0.0",
     "graphql-17": "npm:graphql@^17.1.0",
     "graphql-orm": "workspace:*",
-    "npm-consumer": "^1.0.1",
+    "npm-consumer": "^1.0.3",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "publint": "^0.3.25",

@@ -11,7 +11,7 @@
         "graphql-16": "npm:graphql@16.0.0",
         "graphql-17": "npm:graphql@^17.1.0",
         "graphql-orm": "workspace:*",
-        "npm-consumer": "^1.0.1",
+        "npm-consumer": "^1.0.3",
         "oxfmt": "^0.84.0",
         "oxlint": "^1.99.0",
         "publint": "^0.3.25",
@@ -1015,7 +1015,7 @@
 
     "nopt": ["nopt@9.0.0", "", { "dependencies": { "abbrev": "^4.0.0" }, "bin": { "nopt": "bin/nopt.js" } }, "sha512-Zhq3a+yFKrYwSBluL4H9XP3m3y5uvQkB/09CwDruCiRmR/UJYnn9W4R48ry0uGC70aeTPKLynBtscP9efFFcPw=="],
 
-    "npm-consumer": ["npm-consumer@1.0.1", "", { "dependencies": { "semver": "^7.8.6" } }, "sha512-zuYXA/LlehQ5wivyeGPOTsIoDxg3muVh8W4bbDzEabd3lq1GNRgtfo6bFfN0z8JCtfPHQgL1XazYy2TM2Gyylg=="],
+    "npm-consumer": ["npm-consumer@1.0.3", "", { "dependencies": { "semver": "^7.8.6" } }, "sha512-HoDVU7IP3CMcZp6tpKLqCeg8yL9NmP296f8KrsueulLKz54cJGM47APGqam8ejzoA5kwE4YHGDMlK0ED5Vf5Hg=="],
 
     "object-assign": ["object-assign@4.1.1", "", {}, "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="],
 
