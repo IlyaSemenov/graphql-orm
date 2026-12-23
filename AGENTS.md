@@ -70,3 +70,4 @@ Before starting a task, find the documents that cover it in the [project documen
 - Run the affected package's `test` script when behavior changes.
 - Run the affected package's `build` script when package exports, declarations, or supported runtimes change.
 - Run the root `docs:build` script when site pages or the VitePress configuration change.
+- Run `bun dedupe` after changing dependencies: the test workflow fails when `bun.lock` has duplicate versions.
