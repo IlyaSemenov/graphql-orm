@@ -6,14 +6,7 @@ This monorepo contains helper libraries for resolving GraphQL queries through Ob
 
 Before changing a package's public API, behavior, supported runtimes, or user documentation, read the pages of its documentation site in its `docs/` that the change affects.
 
-Read the relevant guide in [development/](development/README.md) before starting:
-
-- [user-documentation.md](development/user-documentation.md) before changing user documentation.
-
-Track work not done yet in [backlog/](backlog/README.md) and follow the rules of its index.
-
-Extend this guide only with stable, non-obvious conventions, architecture, contracts, workflows, and gotchas that most changes need; put those of one topic in a guide in development/, and list the guide in its index and above with the task that needs it.
-Do not catalog files or restate information evident from their names and locations.
+Before starting a task, find the documents that cover it in the [project documentation](CONTRIBUTING.md#documentation) and read them.
 
 ## Scope
 
@@ -34,13 +27,28 @@ Do not catalog files or restate information evident from their names and locatio
 - Move logic that both ORM packages repeat into `packages/base`.
 - Split a module when it holds several distinct concepts that read better apart.
 - Before adding a helper, search for an existing one that does the same.
+- Check a call or a value that types reject against an interface whose only property is named after the reason, such as `NotAKey`, rather than against `never`, so that the error tells the reason.
+  Give the property the details that users need to fix the call, such as the accepted keys, or `never` when there are none.
+- Do not reshape existing code for an item of the backlog before its work starts.
+  When a change introduces a concept that an item of the backlog will extend, such as an option set or an event type, name and shape it for that item too.
+
+## Refactoring
+
+- When moving or splitting code, move its tests to follow it.
+
+## Tests
+
+- Before adding or moving a test, read the [testing conventions](contributing/conventions/testing.md).
 
 ## Documentation
 
-- Update the affected site pages together with a change to the public API or behavior.
+- Update the affected site pages together with a change to the public API or behavior, as the [user documentation conventions](contributing/conventions/documentation/user-documentation.md) describe.
 - Write public documentation and JSDoc text for package users who do not know the implementation.
-- When a change makes an existing statement false, fix that statement rather than add an explanation next to it.
-- Keep the main sample of a package README in sync with the package's `playground/readme.sample.ts` and `tests/main/readme-sample.test.ts`, and its client query with the one in `docs/getting-started.md`.
+- When a change makes a statement in a document false or produces knowledge that would change what its reader decides, update the document that owns it, as the [documentation conventions](contributing/conventions/documentation.md) describe.
+  Fix a false statement rather than add an explanation next to it.
+- Mention a rejected alternative only as a one-clause reason or in a [decision](contributing/conventions/documentation.md#decisions).
+- Before changing a design that a decision records, read the decision and update it in the same change.
+- Record deferred work as a [backlog item](contributing/conventions/documentation/backlog.md); when the [backlog](backlog.md) has an item for the task, update the item in the same change.
 - Add JSDoc to every exported declaration and to internal helpers whose contract, inputs, output, or failure behavior is not obvious.
 - Add inline comments beside every non-obvious invariant, algorithmic choice, safety constraint, and intentionally limited behavior.
 - Update nearby JSDoc and inline comments whenever the documented code changes, and remove comments that no longer apply.
@@ -49,25 +57,12 @@ Do not catalog files or restate information evident from their names and locatio
 - Use One Sentence Per Line for connected prose, including JSDoc and code comments: do not wrap a sentence across lines.
 - Keep semantically connected explanations as prose paragraphs, and use lists for separate assertions.
 - Link a file of another repository by a tag or a commit, such as of the version you checked, never by a branch such as `main`, whose file changes.
+  Link the description of a library as a whole, such as its README, without a version.
 
 ## Changesets
 
 - Add changesets as [.changeset/README.md](.changeset/README.md) describes.
 - Do not start a commit subject with `Release `: the test workflow skips such commits as release commits.
-
-## Tests
-
-- Test behavior through the public ORM packages: their `tests/` import the package by name and run GraphQL queries against a database.
-  Objection tests use in-memory SQLite; Orchid tests need PostgreSQL at `DATABASE_URL`.
-- Cover a change to `packages/base` in the tests of both ORM packages, under the same test file name where the feature exists in both.
-- Put a test that reproduces a reported issue in `tests/regressions/issue-<number>-<summary>.test.ts`.
-- Name runtime tests `*.test.ts` and compile-only type tests `*.type-test.ts`, which the `types` script checks.
-- Add a `describe` block where the file gives a reason for it: several APIs or behaviors in one file, or a fixture that belongs to some cases but not all.
-  Name such a block after what it covers and keep its fixtures inside it.
-- Distinguish several same-kind values by role rather than by order.
-  When values differ only by order, number them with digits instead of ordinal words.
-- Keep tests deterministic so a failure repeats on every run.
-  Generate random inputs from an explicit seed and print the seed in failure messages so the failing input can be replayed.
 
 ## Checks
 
