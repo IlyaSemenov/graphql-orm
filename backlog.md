@@ -10,6 +10,7 @@
 - [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): one field selected under several aliases with different arguments breaks resolution.
 - [Orchid camel-case operators](backlog/orchid-camel-case-operators.md): filter operators whose Orchid ORM name has an inner capital letter, such as `startsWith`, fail in orchid-graphql.
 - [Zero page size](backlog/zero-page-size.md): `take: 0` fails in Objection on a non-empty result.
+- [Objection extra page row](backlog/objection-extra-page-row.md): `transform` callbacks also run for a row that the page does not return, so its error fails the page.
 - [Orchid deep relation chains](backlog/orchid-deep-relation-chains.md): Orchid ORM fails on deep chains of the same relations.
 - [Maximum page size](backlog/maximum-page-size.md): a server-side limit of the client's `take`.
 - [Filter keys of hidden fields](backlog/filter-keys-of-hidden-fields.md): filters can reference columns that `fields` hides.
