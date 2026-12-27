@@ -148,6 +148,13 @@ test("filter by text__contains", async () => {
   `)
 })
 
+test("filter by a column of a subquery", async () => {
+  const posts = db.$from(db.post.select({ title: "text" }))
+  expect(await asArray(filterQuery(posts, { title__contains: "flu" }))).toEqual([
+    { title: "COVID vs Flu?" },
+  ])
+})
+
 test("filter by modifier (published)", async () => {
   expect(
     await filterQuery(db.post.count(), { published: true }, { modifiers }),
@@ -176,4 +183,32 @@ test("invalid filter type", async () => {
   expect(() => filterQuery(db.post.count(), "published" as unknown as FilterValue)).toThrowError(
     "Invalid filter",
   )
+})
+
+test("filter by an unknown column", async () => {
+  expect(() => filterQuery(db.post, { title: "COVID" })).toThrowError(
+    "Invalid filter: unknown column title.",
+  )
+  expect(() => filterQuery(db.post, { constructor: 1 } as unknown as FilterValue)).toThrowError(
+    "Invalid filter: unknown column constructor.",
+  )
+})
+
+test("pass a custom scalar instance unchanged to a modifier", () => {
+  // The properties of such an instance can refer to each other.
+  class Term {
+    self = this
+  }
+  const term = new Term()
+  const received: unknown[] = []
+  filterQuery(db.post, { search: term } as unknown as FilterValue, {
+    modifiers: {
+      search: (query, value) => {
+        received.push(value)
+        return query
+      },
+    },
+  })
+  expect(received.length).toBe(1)
+  expect(received[0]).toBe(term)
 })

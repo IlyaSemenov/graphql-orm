@@ -48,6 +48,8 @@ export function filterQuery<Orm extends OrmTypes, Context>(
       // Support optional GraphQL arguments in filter
       continue
     }
+    // Modifiers pass their values to the ORM too.
+    orm.assertSafeFilterValue?.(value)
     if (modifiers?.[field]) {
       query = modifiers[field](query, value, context!) // TODO improve types, get rid of !
     } else {

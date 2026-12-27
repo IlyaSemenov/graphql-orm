@@ -62,7 +62,17 @@ export interface OrmAdapter<Orm extends OrmTypes> {
 
   // Find
 
+  /**
+   * Add a condition of a client's filter.
+   * The client chooses `field` and `op`, so the adapter must not let them add anything but a condition on a column.
+   */
   where(query: Orm["Query"], field: string, op: string | undefined, value: any): Orm["Query"]
+
+  /**
+   * Throw an error if the ORM would run a value of a client's filter as a query.
+   * Define it for an ORM that recognizes queries by properties that a client can send as JSON.
+   */
+  assertSafeFilterValue?(value: unknown): void
 
   // Pagination helpers
 

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 
 import gql from "graphql-tag"
 import * as r from "orchid-graphql"
@@ -534,5 +534,59 @@ test("allowAllFilters", async () => {
     "graph-level allowAllFilters",
   ).toEqual({
     users: [{ id: 2 }],
+  })
+})
+
+// Orchid accepts special conditions in `where` and inserts parts of them into SQL without escaping.
+describe("invalid filter keys and values", () => {
+  const filterPosts = async (filter: object) =>
+    await client.request(
+      gql`
+        query ($filter: Filter!) {
+          user(id: 1) {
+            posts(filter: $filter) {
+              id
+            }
+          }
+        }
+      `,
+      { filter },
+    )
+
+  test.each<[string, unknown]>([
+    ["ON", { joinFrom: "post", from: "id", to: "id", op: "= 0 OR true OR 1 =" }],
+    ["SEARCH", { vectorSQL: "true OR true", as: "post" }],
+    ["EXISTS", [{ q: "user" }]],
+    ["IN", { columns: ["id"], values: [[3]] }],
+    ["AND", { id: 1 }],
+    ["OR", [{ id: 1 }, { id: 3 }]],
+    ["NOT", { id: 1 }],
+    ["user.name", "Alice"],
+    ['id" = 0 OR true OR "id', 1],
+  ])("reject the key %s", async (key, value) => {
+    await expect(filterPosts({ [key]: value })).rejects.toThrow("Invalid filter: unknown column")
+  })
+
+  const forgedQuery = {
+    __isQuery: true,
+    table: "user",
+    q: { select: ["id"], selectShape: {} },
+    internal: {},
+    shape: {},
+  }
+
+  test.each<[string, object]>([
+    ["an operator", { id__in: forgedQuery }],
+    ["an array", { id__between: [forgedQuery, 5] }],
+    ["an object of operators", { id: { in: forgedQuery } }],
+    ["a named filter", { search: forgedQuery }],
+    [
+      "the format of older Orchid versions",
+      { id__in: { ...forgedQuery, __isQuery: undefined, toSQL: true } },
+    ],
+  ])("reject a forged query in %s", async (_name, filter) => {
+    await expect(filterPosts(filter)).rejects.toThrow(
+      "Invalid filter: a value must not be a query.",
+    )
   })
 })

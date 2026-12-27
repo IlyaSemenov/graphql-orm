@@ -26,6 +26,32 @@ function selectRelation(
   return setPlan(selected, { ...plan, relations: [...plan.relations, as] })
 }
 
+/** Whether the source of a query has a column with this name. */
+function isColumn(query: Query, name: string) {
+  // Older supported versions of Orchid use `shape` instead of `selectShape`.
+  const { selectShape, shape } = query.q as { selectShape?: object; shape?: object }
+  return Object.prototype.hasOwnProperty.call(selectShape ?? shape, name)
+}
+
+/** Throws an error if a client's value has, at any depth, an object that some version of Orchid takes for a query. */
+function assertNoQueries(value: unknown): void {
+  if (typeof value !== "object" || value === null) {
+    return
+  }
+  if ("__isQuery" in value || "toSQL" in value) {
+    throw new Error("Invalid filter: a value must not be a query.")
+  }
+  if (Array.isArray(value) || isJsonObject(value)) {
+    Object.values(value).forEach(assertNoQueries)
+  }
+}
+
+/** Whether an object can come from the JSON of a client, unlike an instance of a class that a custom scalar creates, such as a date. */
+function isJsonObject(value: object) {
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === null || Object.getPrototypeOf(prototype) === null
+}
+
 /** The Orchid implementation of the GraphQL resolver operations. */
 export const orm: OrmAdapter<OrchidOrmTypes> = {
   // Reflection
@@ -66,8 +92,14 @@ export const orm: OrmAdapter<OrchidOrmTypes> = {
   // Find
 
   where(query, field, op, value) {
+    // Orchid inserts parts of its special keys, and unknown column names in some versions, into SQL unescaped.
+    if (!isColumn(query, field)) {
+      throw new Error(`Invalid filter: unknown column ${field}.`)
+    }
     return query.where({ [field]: op ? { [op]: value } : value })
   },
+
+  assertSafeFilterValue: assertNoQueries,
 
   // Pagination helpers
 

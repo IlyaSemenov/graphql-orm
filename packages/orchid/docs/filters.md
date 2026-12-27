@@ -95,6 +95,7 @@ Each key of a filter is a column, optionally followed by `__` and an operator of
 - `column__contains` matches text that contains the value, case-insensitively.
 
 The conditions of a filter combine with `AND`.
+For `OR` conditions or conditions on columns of related tables, add a [named filter](#named-filters).
 
 ::: warning Currently broken
 Operators whose Orchid ORM name has a capital letter inside, such as `column__notIn`, `column__startsWith`, or `column__containsSensitive`, fail.
@@ -125,6 +126,8 @@ query {
   }
 }
 ```
+
+The client can send any JSON as the value, so do not pass the whole value to `query.where` as conditions, and do not insert it into raw SQL as text.
 
 Name a modifier differently from the columns: a modifier replaces the column filter of the same name.
 
