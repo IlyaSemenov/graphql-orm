@@ -17,7 +17,7 @@ export function definePageResolver<Orm extends OrmTypes, Context>(
   paginator: Paginator<Orm, Context>,
   options: RelationResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {
-  const { tableField, modify } = parseFieldOptions(options)
+  const { tableField, filters, modify } = parseFieldOptions(options)
 
   const resolver: FieldResolver<Orm, Context> = (query, context) => {
     const { graph, field } = context
@@ -26,7 +26,7 @@ export function definePageResolver<Orm extends OrmTypes, Context>(
       as: field,
       modify(subquery) {
         subquery = modify ? modify(subquery, context) : subquery
-        return graph._resolvePage(subquery, paginator, context)
+        return graph._resolvePage(subquery, paginator, { ...context, filters })
       },
     })
   }

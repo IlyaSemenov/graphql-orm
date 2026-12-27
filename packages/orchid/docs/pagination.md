@@ -123,40 +123,45 @@ posts_page: r.page(r.cursor({ fields: ["-id"], take: 10 }), { tableField: "posts
 
 ## Filter a page
 
-To let clients filter a page with a `filter` argument, enable [filters](./filters) as for a list: `filters: true` in the options of `graph.resolvePage`, or `filters: true` in the options of `r.page`.
-
-::: warning Currently broken
-The `filter` argument of a paginated field is ignored.
-Until it works, apply the filter yourself: to the query of a root page before `resolvePage`, and in `modify` of `r.page` for a relation.
+To let clients [filter](./filters) a page, add a `filter` argument to the paginated field.
+Set `filters: true` on `graph.resolvePage` for a root query or on `r.page` for a relation:
 
 ```ts
-import type { FilterValue } from "orchid-graphql"
-import { filterQuery } from "orchid-graphql"
-
-const resolvers = {
-  Query: {
-    posts: async (_parent, { filter }, context, info) => {
-      return await graph.resolvePage(
-        filterQuery(db.post, filter),
-        r.cursor({ fields: ["-id"], take: 10 }),
-        { context, info },
-      )
-    },
-  },
-}
-
 const graph = r.graph({
   User: r.table(db.user, {
     fields: {
       id: true,
       name: true,
-      posts: r.page(r.cursor({ fields: ["-id"], take: 10 }), {
-        modify: (query, { tree }) => filterQuery(query, tree.args.filter as FilterValue),
-      }),
+      posts: r.page(r.cursor({ fields: ["-id"], take: 10 }), { filters: true }),
     },
   }),
   Post: r.table(db.post),
 })
+
+const resolvers = {
+  Query: {
+    posts: async (_parent, _args, context, info) => {
+      return await graph.resolvePage(db.post, r.cursor({ fields: ["-id"], take: 10 }), {
+        context,
+        info,
+        filters: true,
+      })
+    },
+  },
+}
 ```
 
-:::
+The client passes the filter to the paginated field:
+
+```gql
+{
+  posts(filter: { author_id: 1 }) {
+    nodes {
+      id
+    }
+    cursor
+  }
+}
+```
+
+To load the next page of a filtered list, pass the same filter along with the cursor.

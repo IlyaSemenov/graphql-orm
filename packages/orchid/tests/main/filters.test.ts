@@ -59,6 +59,13 @@ const schema = gql`
     name: String!
     posts(filter: Filter!): [Post!]!
     non_filterable_posts(filter: Filter!): [Post!]!
+    posts_page(filter: Filter, cursor: String): PostPage!
+    non_filterable_posts_page(filter: Filter): PostPage!
+  }
+
+  type PostPage {
+    nodes(filter: Filter): [Post!]!
+    cursor: String
   }
 
   type Post {
@@ -68,8 +75,11 @@ const schema = gql`
 
   type Query {
     user(id: Int!): User
+    filterable_users(filter: Filter): [User!]!
     posts(filter: Filter): [Post!]!
     non_filterable_posts(filter: Filter): [Post!]!
+    posts_page(filter: Filter, cursor: String): PostPage!
+    non_filterable_posts_page(filter: Filter): PostPage!
 
     # test allowAllFilters
     users1(filter: Filter): [User!]!
@@ -85,6 +95,13 @@ const graph1 = r.graph({
       name: true,
       posts: r.relation({ filters: true }),
       non_filterable_posts: "posts",
+      posts_page: r.page(r.cursor({ fields: ["id"], take: 2 }), {
+        tableField: "posts",
+        filters: true,
+      }),
+      non_filterable_posts_page: r.page(r.cursor({ fields: ["id"], take: 2 }), {
+        tableField: "posts",
+      }),
     },
   }),
   Post: r.table(db.post, {
@@ -97,6 +114,13 @@ const graph1 = r.graph({
 
 const graph2 = r.graph({
   User: r.table(db.user, {
+    allowAllFields: true,
+    allowAllFilters: true,
+    fields: {
+      posts_page: r.page(r.cursor({ fields: ["id"], take: 2 }), { tableField: "posts" }),
+    },
+  }),
+  Post: r.table(db.post, {
     allowAllFilters: true,
   }),
 })
@@ -115,11 +139,27 @@ const resolvers: Resolvers = {
     async user(_parent, { id }, context, info) {
       return await graph1.resolve(db.user.findOptional(id), { context, info })
     },
+    async filterable_users(_parent, _args, context, info) {
+      return await graph1.resolve(db.user, { context, info, filters: true })
+    },
     async posts(_parent, _args, context, info) {
       return await graph1.resolve(db.post, { context, info, filters: true })
     },
     async non_filterable_posts(_parent, _args, context, info) {
       return await graph1.resolve(db.post, { context, info })
+    },
+    async posts_page(_parent, _args, context, info) {
+      return await graph1.resolvePage(db.post, r.cursor({ fields: ["id"], take: 2 }), {
+        context,
+        info,
+        filters: true,
+      })
+    },
+    async non_filterable_posts_page(_parent, _args, context, info) {
+      return await graph1.resolvePage(db.post, r.cursor({ fields: ["id"], take: 2 }), {
+        context,
+        info,
+      })
     },
     async users1(_parent, _args, context, info) {
       return await graph1.resolve(db.user, { context, info })
@@ -309,6 +349,107 @@ test("filters", async () => {
   ).toEqual(3)
 })
 
+test("filters on pages", async () => {
+  const rootPage = gql`
+    query ($cursor: String) {
+      posts_page(filter: { author_id: 2 }, cursor: $cursor) {
+        nodes {
+          id
+        }
+        cursor
+      }
+    }
+  `
+  const { posts_page } = await client.request<any>(rootPage)
+  expect(posts_page, "root page").toEqual({
+    nodes: [{ id: 3 }, { id: 5 }],
+    cursor: expect.any(String),
+  })
+  expect(await client.request(rootPage, { cursor: posts_page.cursor }), "next root page").toEqual({
+    posts_page: { nodes: [{ id: 6 }], cursor: null },
+  })
+
+  expect(
+    await client.request(gql`
+      {
+        posts_page(filter: { author_id: 2, id__gt: 3 }) {
+          cursor
+        }
+      }
+    `),
+    "root page with only the cursor selected",
+  ).toEqual({ posts_page: { cursor: null } })
+
+  expect(
+    await client.request(gql`
+      {
+        posts_page(filter: { author_id: 2 }) {
+          nodes(filter: { published: true, id__gt: 3 }) {
+            id
+          }
+        }
+      }
+    `),
+    "combine page and node filters",
+  ).toEqual({ posts_page: { nodes: [{ id: 5 }] } })
+
+  expect(
+    await client.request(gql`
+      {
+        user(id: 1) {
+          posts_page(filter: { search: "news" }) {
+            nodes {
+              id
+            }
+            cursor
+          }
+        }
+      }
+    `),
+    "relation page",
+  ).toEqual({ user: { posts_page: { nodes: [{ id: 4 }], cursor: null } } })
+
+  expect(
+    await client.request(gql`
+      {
+        page: non_filterable_posts_page(filter: { author_id: 2 }) {
+          nodes {
+            id
+          }
+        }
+        user(id: 1) {
+          page: non_filterable_posts_page(filter: { search: "news" }) {
+            nodes {
+              id
+            }
+          }
+        }
+      }
+    `),
+    "ignore filters where they are not enabled",
+  ).toEqual({
+    page: { nodes: [{ id: 1 }, { id: 2 }] },
+    user: { page: { nodes: [{ id: 1 }, { id: 2 }] } },
+  })
+
+  expect(
+    await client.request(gql`
+      {
+        users: filterable_users(filter: { id: 1 }) {
+          page: non_filterable_posts_page(filter: { search: "news" }) {
+            nodes(filter: { id: 2 }) {
+              id
+            }
+          }
+        }
+      }
+    `),
+    "ignore filters of a relation page when only its parent enables them",
+  ).toEqual({
+    users: [{ page: { nodes: [{ id: 1 }, { id: 2 }] } }],
+  })
+})
+
 test("allowAllFilters", async () => {
   expect(
     await client.request(gql`
@@ -334,6 +475,23 @@ test("allowAllFilters", async () => {
     "table-level allowAllFilters",
   ).toEqual({
     users: [{ id: 2 }],
+  })
+
+  expect(
+    await client.request(gql`
+      {
+        users: users2(filter: { id: 1 }) {
+          posts_page(filter: { id__gt: 1 }) {
+            nodes {
+              id
+            }
+          }
+        }
+      }
+    `),
+    "table-level allowAllFilters on a relation page",
+  ).toEqual({
+    users: [{ posts_page: { nodes: [{ id: 2 }, { id: 4 }] } }],
   })
 
   expect(

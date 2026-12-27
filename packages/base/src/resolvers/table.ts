@@ -135,20 +135,14 @@ export class TableResolver<Orm extends OrmTypes, Context> {
       query = resolver(query, { ...context, tree: subtree, field })
     }
 
-    const filter = context.tree.args?.filter
-    if (filter) {
-      const allowAllFilters = this.options.allowAllFilters ?? graph.options.allowAllFilters
-      const filterConfig = allowAllFilters ? true : filters
-
-      if (filterConfig) {
+    const allowAllFilters = this.options.allowAllFilters ?? graph.options.allowAllFilters
+    if (allowAllFilters || filters) {
+      for (const filter of [tree.pageFilter, tree.args.filter]) {
         query = filterQuery<Orm, TableResolveContext<Orm, Context>>(
-          context.graph.orm,
+          graph.orm,
           query,
           filter as FilterValue,
-          {
-            modifiers: this.modifiers,
-            context,
-          },
+          { modifiers: this.modifiers, context },
         )
       }
     }

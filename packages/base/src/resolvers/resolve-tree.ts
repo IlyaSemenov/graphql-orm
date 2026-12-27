@@ -9,6 +9,8 @@ export interface ResolveTree {
   alias: string
   args: Record<string, Record<string, any> | string | number | boolean | undefined | null>
   fieldsByTypeName: Record<string, Record<string, ResolveTree>>
+  /** The `filter` argument of the page that holds the selected nodes. */
+  pageFilter?: ResolveTree["args"][string]
 }
 
 /** The GraphQL type of a selection, which the resolver treats as a single object type at each level. */
@@ -34,12 +36,13 @@ export function findSubtree(tree: ResolveTree, path: string[] = []): ResolveTree
   return tree
 }
 
-/** The node selection used to apply the row resolver even when the client requests only page metadata. */
+/** The node selection and page filter for the row resolver, even when the client requests only page metadata. */
 export function getPageNodeTree(
-  tree: ResolveTree,
+  pageTree: ResolveTree,
   path: string[],
   schema: GraphQLSchema,
 ): ResolveTree {
+  let tree = pageTree
   for (const field of path) {
     const type = getSelectionType(tree)
     const selected = findSelectedField(tree, field)
@@ -54,7 +57,8 @@ export function getPageNodeTree(
       tree = createEmptyFieldSelection(schema, type, field)
     }
   }
-  return tree
+  // Without a path, the page is the node selection itself.
+  return tree === pageTree ? tree : { ...tree, pageFilter: pageTree.args.filter }
 }
 
 /** Build an empty selection of the declared field type so its row restrictions still apply to cursor-only pages. */
