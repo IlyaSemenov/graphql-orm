@@ -78,6 +78,11 @@ const graph = r.graph(
 To disable filters for one type under `allowAllFilters: true` of the graph, set `allowAllFilters: false` on the type and do not pass `filters: true` to its root queries and relations.
 For paginated fields, see [Pagination](./pagination#filter-a-page).
 
+::: warning Currently broken
+A query that selects a relation several times with different arguments returns the same rows for every alias, such as `user(id: 1) { a: posts(filter: { id: 1 }) { id } b: posts(filter: { id: 2 }) { id } }`.
+Until it works, repeat the root field instead: `a: user(id: 1) { posts(filter: { id: 1 }) { id } } b: user(id: 1) { posts(filter: { id: 2 }) { id } }`.
+:::
+
 ## Conditions
 
 Each key of a filter is a column, optionally followed by `__` and an operator:

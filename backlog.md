@@ -7,7 +7,7 @@
 ## Later
 
 - [Package for kern-orm](backlog/kern-orm-package.md): a third public package, after kern-orm reaches 1.0.
-- [Aliased fields](backlog/aliased-fields.md): a client alias of a page's `nodes` or of a field resolved with `path` breaks resolution.
+- [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): one field selected under several aliases with different arguments breaks resolution.
 - [Relation transform](backlog/relation-transform.md): the `transform` callback of `r.relation` is never called.
 - [Orchid camel-case operators](backlog/orchid-camel-case-operators.md): filter operators whose Orchid ORM name has an inner capital letter, such as `startsWith`, fail in orchid-graphql.
 - [Zero page size](backlog/zero-page-size.md): `take: 0` fails in Objection on a non-empty result.

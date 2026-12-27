@@ -3,11 +3,18 @@ import { getNamedType, isInterfaceType, isObjectType, isRequiredArgument, Kind }
 // GraphQL.js 16.0 exports this helper only from its execution module.
 import { getArgumentValues } from "graphql/execution/values.js"
 
-/** A selected field with its coerced arguments and its child fields keyed by type and response name. */
+import { isSameValue } from "../utils/is-same-value"
+
+/** A selected field with its coerced arguments. */
 export interface ResolveTree {
   name: string
   alias: string
   args: Record<string, Record<string, any> | string | number | boolean | undefined | null>
+  /**
+   * Child fields by type and response name.
+   * Selections under different aliases can use the same response name for different child fields.
+   * In that case, look up each child by its `name` among the values.
+   */
   fieldsByTypeName: Record<string, Record<string, ResolveTree>>
   /** The `filter` argument of the page that holds the selected nodes. */
   pageFilter?: ResolveTree["args"][string]
@@ -18,15 +25,71 @@ export function getSelectionType(tree: ResolveTree): string {
   return Object.keys(tree.fieldsByTypeName)[0]!
 }
 
-/** Match both names because another field can use the requested field name as its alias. */
-function findSelectedField(tree: ResolveTree, field: string): ResolveTree | undefined {
-  const fields = tree.fieldsByTypeName[getSelectionType(tree)]
-  if (!fields || !Object.prototype.hasOwnProperty.call(fields, field)) return undefined
-  const selected = fields[field]
-  return selected?.name === field ? selected : undefined
+/**
+ * The selected fields of a type.
+ * Selections of one field under several aliases are merged when their arguments are the same, since they need the same data.
+ */
+export function getSelectedFields(tree: ResolveTree): ResolveTree[] {
+  const selectedFields: ResolveTree[] = []
+  for (const selection of Object.values(tree.fieldsByTypeName[getSelectionType(tree)] ?? {})) {
+    const index = selectedFields.findIndex(other => isSameField(other, selection))
+    if (index === -1) {
+      selectedFields.push(selection)
+    } else {
+      selectedFields[index] = mergeSelections(selectedFields[index]!, selection)
+    }
+  }
+  return selectedFields
 }
 
-/** The requested subtree at a response path, or undefined if the client omitted it. */
+/** Tells whether two selections need the same data: the same field with the same arguments. */
+function isSameField(selection1: ResolveTree, selection2: ResolveTree): boolean {
+  return selection1.name === selection2.name && isSameValue(selection1.args, selection2.args)
+}
+
+/** Merges the child fields of two selections of the same field. */
+function mergeSelections(selection1: ResolveTree, selection2: ResolveTree): ResolveTree {
+  const types = new Map(
+    Object.entries(selection1.fieldsByTypeName).map(([type, fields]) => [
+      type,
+      new Map(Object.entries(fields)),
+    ]),
+  )
+  for (const [type, fields] of Object.entries(selection2.fieldsByTypeName)) {
+    const mergedFields = types.get(type) ?? new Map<string, ResolveTree>()
+    types.set(type, mergedFields)
+    for (const field of Object.values(fields)) {
+      // Under different aliases of the parent, one response name can stand for different fields.
+      // A colon keeps the other keys different from every GraphQL name.
+      let key = field.alias
+      let other = mergedFields.get(key)
+      for (let number = 2; other && !isSameField(other, field); number++) {
+        key = `${field.alias}:${number}`
+        other = mergedFields.get(key)
+      }
+      mergedFields.set(key, other ? mergeSelections(other, field) : field)
+    }
+  }
+  return {
+    ...selection1,
+    fieldsByTypeName: Object.fromEntries(
+      Array.from(types, ([type, fields]) => [type, Object.fromEntries(fields)]),
+    ),
+  }
+}
+
+/** The selection of a field under any aliases, or undefined if the client omitted it. */
+function findSelectedField(tree: ResolveTree, field: string): ResolveTree | undefined {
+  const [selected, other] = getSelectedFields(tree).filter(({ name }) => name === field)
+  if (other) {
+    throw new Error(
+      `Selecting ${getSelectionType(tree)}.${field} several times with different arguments is not supported.`,
+    )
+  }
+  return selected
+}
+
+/** The requested subtree at a path of GraphQL fields, or undefined if the client omitted it. */
 export function findSubtree(tree: ResolveTree, path: string[] = []): ResolveTree | undefined {
   for (const field of path) {
     const selected = findSelectedField(tree, field)
@@ -44,18 +107,9 @@ export function getPageNodeTree(
 ): ResolveTree {
   let tree = pageTree
   for (const field of path) {
-    const type = getSelectionType(tree)
-    const selected = findSelectedField(tree, field)
-    if (selected) {
-      tree = selected
-    } else {
-      // Treating an aliased selection as absent would silently discard the requested node fields.
-      const fields = tree.fieldsByTypeName[type]!
-      if (Object.values(fields).some(selection => selection.name === field)) {
-        throw new Error(`Paginating an aliased field ${type}.${field} is not supported.`)
-      }
-      tree = createEmptyFieldSelection(schema, type, field)
-    }
+    tree =
+      findSelectedField(tree, field) ??
+      createEmptyFieldSelection(schema, getSelectionType(tree), field)
   }
   // Without a path, the page is the node selection itself.
   return tree === pageTree ? tree : { ...tree, pageFilter: pageTree.args.filter }

@@ -410,6 +410,35 @@ test("filters on pages", async () => {
   ).toEqual({ user: { posts_page: { nodes: [{ id: 4 }], cursor: null } } })
 
   expect(
+    await client.request(
+      gql`
+        query ($pageFilter: Filter, $nodeFilter: Filter) {
+          user(id: 1) {
+            a: posts_page(filter: { id__in: [1, 4] }) {
+              nodes(filter: { id__gt: 1 }) {
+                id
+              }
+              texts: nodes(filter: $nodeFilter) {
+                text
+              }
+            }
+            b: posts_page(filter: $pageFilter) {
+              cursor
+            }
+          }
+        }
+      `,
+      { pageFilter: { id__in: [1, 4] }, nodeFilter: { id__gt: 1 } },
+    ),
+    "same filters from a literal and a variable under several aliases",
+  ).toEqual({
+    user: {
+      a: { nodes: [{ id: 4 }], texts: [{ text: "Good news from China." }] },
+      b: { cursor: null },
+    },
+  })
+
+  expect(
     await client.request(gql`
       {
         page: non_filterable_posts_page(filter: { author_id: 2 }) {

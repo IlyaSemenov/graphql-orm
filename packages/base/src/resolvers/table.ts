@@ -8,6 +8,7 @@ import { defineFieldResolver } from "./field"
 import type { GraphResolveContext, GraphResolver } from "./graph"
 import { isPageResolver } from "./page"
 import { defineRelationResolver } from "./relation"
+import { getSelectedFields } from "./resolve-tree"
 
 /** Options for resolving a GraphQL type from a table. */
 export interface TableResolverOptions<Orm extends OrmTypes, Context> {
@@ -116,7 +117,7 @@ export class TableResolver<Orm extends OrmTypes, Context> {
       query = modify(query, context)
     }
 
-    const selectedFields = Object.values(tree.fieldsByTypeName[type]!).map(subtree => {
+    const selectedFields = getSelectedFields(tree).map(subtree => {
       const field = subtree.name
       const r: FieldResolver<Orm, Context> | undefined =
         this.tableFieldResolvers?.[field] ||

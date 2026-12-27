@@ -174,6 +174,11 @@ const graph = r.graph({
 
 `tree.args` holds the arguments of the relation field.
 
+::: warning Currently broken
+A query that selects a relation several times with different arguments fails, such as `user(id: 1) { a: posts(newest_first: true) { id } b: posts(newest_first: false) { id } }`.
+Until it works, repeat the root field instead: `a: user(id: 1) { posts(newest_first: true) { id } } b: user(id: 1) { posts(newest_first: false) { id } }`.
+:::
+
 To post-process the loaded related value, pass `transform(value, instance, context)` to `r.relation`, as for [`r.field`](./fields#post-process-a-value).
 
 ::: warning Currently broken

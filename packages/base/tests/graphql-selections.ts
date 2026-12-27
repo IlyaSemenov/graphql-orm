@@ -69,6 +69,53 @@ export function testGraphQLSelections(
     })
   })
 
+  test("resolves nodes under an alias", async () => {
+    expect(await execute("{ users { items: nodes { id } cursor } }")).toEqual({
+      result: { data: { users: { items: [{ id: 1 }], cursor: null } } },
+      selections: [{ args: { limit: 3 }, fields: ["id"] }],
+    })
+  })
+
+  test("merges nodes under several aliases with the same arguments", async () => {
+    expect(await execute("{ users { nodes { id } items: nodes(limit: 3) { id name } } }")).toEqual({
+      result: { data: { users: { nodes: [{ id: 1 }], items: [{ id: 1, name: "Alice" }] } } },
+      selections: [{ args: { limit: 3 }, fields: ["id", "name"] }],
+    })
+  })
+
+  test("merges nodes under several aliases with a null argument", async () => {
+    const { result } = await execute(
+      "{ users { nodes(limit: null) { id } items: nodes(limit: null) { name } } }",
+    )
+    expect(result).toEqual({
+      data: { users: { nodes: [{ id: 1 }], items: [{ name: "Alice" }] } },
+    })
+  })
+
+  test("resolves different fields with one response name under several aliases of nodes", async () => {
+    const { result, selections } = await execute(
+      "{ users { nodes { value: id } items: nodes { value: name } names: nodes { value: name } } }",
+    )
+    expect(result).toEqual({
+      data: {
+        users: {
+          nodes: [{ value: 1 }],
+          items: [{ value: "Alice" }],
+          names: [{ value: "Alice" }],
+        },
+      },
+    })
+    // Each field is received once, whatever the key of the second one.
+    expect(selections).toEqual([{ args: { limit: 3 }, fields: ["value", expect.any(String)] }])
+  })
+
+  test("rejects nodes under several aliases with different arguments", async () => {
+    const { result } = await execute("{ users { nodes { id } items: nodes(limit: 1) { id } } }")
+    expect(result.errors?.map(error => error.message)).toEqual([
+      "Selecting UserPage.nodes several times with different arguments is not supported.",
+    ])
+  })
+
   test("accepts response names inherited from Object.prototype", async () => {
     expect(await execute("{ users { nodes { constructor: name } } }")).toEqual({
       result: { data: { users: { nodes: [{ constructor: "Alice" }] } } },

@@ -85,10 +85,6 @@ const resolvers = {
 `path` lists the GraphQL fields from the root field down to the object to resolve.
 When the client does not select `user`, `graph.resolve` runs no query and returns `undefined`.
 
-::: warning Currently broken
-When the client selects the field under an alias, such as `member: user { id }`, `graph.resolve` returns `undefined` instead of the user.
-:::
-
 ## Register the types
 
 Register in `r.graph` every GraphQL type whose objects your tables load: the types of root queries, of relations, and of page `nodes`.

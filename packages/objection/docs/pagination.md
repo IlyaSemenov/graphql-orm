@@ -50,10 +50,6 @@ You can request just `cursor` to check for another page.
 The last page returns `cursor: null`.
 Do not register the page type in the graph: the graph resolves its `nodes` with the resolver of `Post`.
 
-::: warning Currently broken
-A query fails when it selects `nodes` under an alias, such as `items: nodes { id }`.
-:::
-
 ## Order the pages
 
 List the columns that order the rows in `fields` of `r.cursor`, prefixing a field with `-` for descending order, and end it with a unique field, such as `id`, so that the order is the same on every request.
@@ -128,6 +124,11 @@ posts_page: r.page(r.cursor({ fields: ["-id"], take: 10 }), { tableField: "posts
 
 ::: warning Currently broken
 A paginated relation is correct only under a single parent, such as `user(id: 1) { posts { nodes { id } } }`: under a list of parents, such as `users { posts { nodes { id } } }`, every parent gets the same page.
+:::
+
+::: warning Currently broken
+A query that selects a paginated relation several times with different arguments fails, such as `user(id: 1) { a: posts { nodes { id } } b: posts(cursor: $cursor) { nodes { id } } }`.
+Until it works, repeat the root field instead: `a: user(id: 1) { posts { nodes { id } } } b: user(id: 1) { posts(cursor: $cursor) { nodes { id } } }`.
 :::
 
 ## Filter a page

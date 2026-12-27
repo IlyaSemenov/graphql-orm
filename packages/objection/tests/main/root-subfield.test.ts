@@ -100,3 +100,44 @@ test("root query sub-field", async () => {
   ).toEqual({ login: { user: "xyzzy" } })
   expect(onUserQuery).not.toHaveBeenCalled()
 })
+
+test("root query sub-field under aliases", async () => {
+  const { id } = await UserModel.query().insert({ name: "Alice" })
+
+  onUserQuery.mockClear()
+  expect(
+    await client.request(
+      gql`
+        mutation ($id: Int!) {
+          login(id: $id) {
+            member: user {
+              name
+            }
+          }
+        }
+      `,
+      { id },
+    ),
+  ).toEqual({ login: { member: { name: "Alice" } } })
+  expect(onUserQuery).toHaveBeenCalledTimes(1)
+
+  onUserQuery.mockClear()
+  expect(
+    await client.request(
+      gql`
+        mutation ($id: Int!) {
+          login(id: $id) {
+            user {
+              id
+            }
+            member: user {
+              name
+            }
+          }
+        }
+      `,
+      { id },
+    ),
+  ).toEqual({ login: { user: { id }, member: { name: "Alice" } } })
+  expect(onUserQuery).toHaveBeenCalledTimes(1)
+})
