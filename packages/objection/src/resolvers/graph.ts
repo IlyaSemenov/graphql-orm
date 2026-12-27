@@ -37,7 +37,7 @@ class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrmTypes, C
     query: Query,
     options: GraphResolveOptions<Context>,
   ): Promise<Query["ResultType"] | undefined> {
-    return super.resolve(query, options)
+    return shareRunningQuery(super.resolve(query, options))
   }
 
   override resolvePage<M extends Model, Query extends QueryBuilder<M, M[]>>(
@@ -45,6 +45,30 @@ class ObjectionGraphResolver<Context> extends GraphResolver<ObjectionOrmTypes, C
     paginator: Paginator<ObjectionOrmTypes, Context>,
     options: GraphResolveOptions<Context>,
   ) {
-    return super.resolvePage(query, paginator, options) as QueryBuilder<M, any> // FIXME: infer paginator page type
+    const page = super.resolvePage(query, paginator, options) as QueryBuilder<M, any> // FIXME: infer paginator page type
+    return shareRunningQuery(page)
   }
+}
+
+/**
+ * Lets several calls of `then` or `catch` share a query that is still running.
+ * Objection runs the query on each of these calls, and a GraphQL server can make several of them for one resolver's result.
+ * After the query finishes, or with an explicit `execute`, the builder runs it again as usual, with the changes made since.
+ * Changes made while it runs do not affect the shared result: to read two different queries at once, clone the builder.
+ * The result of an absent selection or of a custom paginator can be something other than a query builder, which is returned as is.
+ */
+function shareRunningQuery<Result>(query: Result): Result {
+  if (typeof (query as Partial<AnyQueryBuilder> | undefined)?.execute !== "function") {
+    return query
+  }
+  const builder = query as Result & AnyQueryBuilder
+  let running: Promise<any> | undefined
+  const run = () =>
+    (running ??= builder.execute().finally(() => {
+      running = undefined
+    }))
+  return Object.assign(builder, {
+    then: (...args: Parameters<Promise<any>["then"]>) => run().then(...args),
+    catch: (...args: Parameters<Promise<any>["catch"]>) => run().catch(...args),
+  })
 }

@@ -1,6 +1,7 @@
 import { expectTypeOf, test } from "bun:test"
 
 import type { GraphQLResolveInfo } from "graphql"
+import type { Transaction } from "objection"
 import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
 
@@ -35,6 +36,11 @@ test("resolve preserves the query result type", () => {
   expectTypeOf(graph.resolve(PostModel.query().findById(1), ctx)).toEqualTypeOf<
     Promise<PostModel | undefined>
   >()
+})
+
+test("resolvePage returns a query builder", () => {
+  const page = graph.resolvePage(PostModel.query(), r.cursor(), ctx)
+  expectTypeOf(page.transacting).toBeCallableWith({} as Transaction)
 })
 
 test("an unselected path can return undefined", () => {
