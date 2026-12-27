@@ -107,5 +107,7 @@ const graph = r.graph({
 The `context` property of the third argument holds the GraphQL context.
 
 `instance` is the object with the other columns, relations, and pages that the client selected.
-When `transform` starts, the other columns still hold the values from the database, even if they have a `transform` of their own.
+When `transform` starts, the other fields still hold the loaded values, even if they have a `transform` of their own.
+Transforms of the same object run concurrently, so another field may have changed by the time an awaited operation finishes.
+Do not reveal in the result what the `transform` of another field hides, such as a relation.
 The transforms of fields and tables have already run on the related objects, including the nodes of pages.

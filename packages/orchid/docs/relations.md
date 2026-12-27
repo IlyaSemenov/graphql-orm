@@ -179,8 +179,26 @@ A query that selects a relation several times with different arguments fails, su
 Until it works, repeat the root field instead: `a: user(id: 1) { posts(newest_first: true) { id } } b: user(id: 1) { posts(newest_first: false) { id } }`.
 :::
 
-To post-process the loaded related value, pass `transform(value, instance, context)` to `r.relation`, as for [`r.field`](./fields#post-process-a-value).
+## Post-process the related value
 
-::: warning Currently broken
-`r.relation` never calls `transform`.
-:::
+To change the loaded related value before the response, pass `transform(value, instance, context)` to `r.relation`, as for [`r.field`](./fields#post-process-a-value):
+
+```ts
+const graph = r.graph<{ isAdmin: boolean }>({
+  User: r.table(db.user),
+  Post: r.table(db.post, {
+    fields: {
+      id: true,
+      text: true,
+      author: r.relation({
+        transform: (author, _post, { context }) => (context.isAdmin ? author : null),
+      }),
+    },
+  }),
+})
+```
+
+Declare the field as nullable if `transform` can return `null`.
+
+`value` is a list for a to-many relation, and an object for a to-one relation, or `undefined` if there is none.
+Its objects hold the fields that the client selected, whose own transforms have already run.

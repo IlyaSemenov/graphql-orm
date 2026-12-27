@@ -56,12 +56,22 @@ export function defineFieldResolver<Orm extends OrmTypes, Context>(
         as: field,
       })
     }
-    if (transform) {
-      query = runAfterQuery(context.graph.orm, query, async instance => {
-        instance[field] = await transform(instance[field], instance, context)
-        return instance
-      })
-    }
+    return transformField(query, context, transform)
+  }
+}
+
+/** Replaces the loaded value of the field with the result of the `transform` option, if there is one. */
+export function transformField<Orm extends OrmTypes, Context>(
+  query: Orm["Query"],
+  context: FieldResolveContext<Orm, Context>,
+  transform: FieldResolverOptions<Orm, Context>["transform"],
+): Orm["Query"] {
+  if (!transform) {
     return query
   }
+  const { graph, field } = context
+  return runAfterQuery(graph.orm, query, async instance => {
+    instance[field] = await transform(instance[field], instance, context)
+    return instance
+  })
 }

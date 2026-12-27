@@ -122,6 +122,10 @@ const graph = r.graph({
 posts_page: r.page(r.cursor({ fields: ["-id"], take: 10 }), { tableField: "posts" })
 ```
 
+[`transform`](./relations#post-process-the-related-value) of `r.page` receives the result of the paginator, which is an object with `nodes` and `cursor` for `r.cursor`.
+Removing nodes there leaves the page shorter and its `cursor` unchanged; to restrict the rows before they are split into pages, use `modify`.
+A page transform cannot rely on other pages of the same object being ready.
+
 ::: warning Currently broken
 A paginated relation is correct only under a single parent, such as `user(id: 1) { posts { nodes { id } } }`: under a list of parents, such as `users { posts { nodes { id } } }`, every parent gets the same page.
 :::

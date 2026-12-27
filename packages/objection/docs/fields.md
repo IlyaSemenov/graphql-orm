@@ -105,3 +105,7 @@ const graph = r.graph({
 `instance` contains the other selected columns and relations.
 When you assign `r.page` directly to a field, its [page](./pagination) is available even if the client selects it after the transformed field.
 The `context` property of the third argument holds the GraphQL context.
+
+The transforms of an object run one after another: first those of fields with a directly assigned `r.page`, then the others in the order in which the client selected the fields.
+When `transform` starts, another field can therefore hold either its loaded value or its transformed one.
+Do not reveal in the result what the `transform` of another field hides, such as a relation.

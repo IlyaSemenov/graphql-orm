@@ -8,7 +8,6 @@
 
 - [Package for kern-orm](backlog/kern-orm-package.md): a third public package, after kern-orm reaches 1.0.
 - [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): one field selected under several aliases with different arguments breaks resolution.
-- [Relation transform](backlog/relation-transform.md): the `transform` callback of `r.relation` is never called.
 - [Orchid camel-case operators](backlog/orchid-camel-case-operators.md): filter operators whose Orchid ORM name has an inner capital letter, such as `startsWith`, fail in orchid-graphql.
 - [Zero page size](backlog/zero-page-size.md): `take: 0` fails in Objection on a non-empty result.
 - [Orchid deep relation chains](backlog/orchid-deep-relation-chains.md): Orchid ORM fails on deep chains of the same relations.
