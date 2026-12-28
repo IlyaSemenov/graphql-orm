@@ -198,6 +198,12 @@ test("filter by text__like", async () => {
   ).toMatchInlineSnapshot(`[]`)
 })
 
+test("filter by operators in another letter case", async () => {
+  expect(
+    toJson(await filterQuery(PostModel.query().select("id"), { id__IN: [3, 5], id__Gt: 3 })),
+  ).toEqual([{ id: 5 }])
+})
+
 test("filter by model modifier (published)", async () => {
   expect(toJson(await filterQuery(PostModel.query().count(), { published: true }, { modifiers })))
     .toMatchInlineSnapshot(`

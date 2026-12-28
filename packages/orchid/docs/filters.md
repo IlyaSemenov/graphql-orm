@@ -90,17 +90,16 @@ Each key of a filter is a column, optionally followed by `__` and an operator of
 - `column: value` matches the value, and `column: null` matches `NULL`;
 - `column__not` matches any other value;
 - `column__lt`, `column__lte`, `column__gt`, `column__gte` compare with the value;
-- `column__in` matches any value of an array;
+- `column__in` matches any value of an array, and `column__notIn` matches any other value;
 - `column__between` matches a value between the two of an array, inclusive;
-- `column__contains` matches text that contains the value, case-insensitively.
+- `column__contains`, `column__startsWith`, `column__endsWith` match text case-insensitively;
+- `column__containsSensitive`, `column__startsWithSensitive`, `column__endsWithSensitive` match text case-sensitively.
+
+Other [column operators](https://orchid-orm.netlify.app/guide/where#column-operators) that Orchid ORM accepts in the object form, such as `where({ tags: { has: "news" } })`, work too: `tags__has`.
+The letter case of an operator does not matter: `column__notin` is the same as `column__notIn`.
 
 The conditions of a filter combine with `AND`.
 For `OR` conditions or conditions on columns of related tables, add a [named filter](#named-filters).
-
-::: warning Currently broken
-Operators whose Orchid ORM name has a capital letter inside, such as `column__notIn`, `column__startsWith`, or `column__containsSensitive`, fail.
-Until they work, call such an operator in a [named filter](#named-filters), such as `text_starts_with: (query, value: string) => query.where({ text: { startsWith: value } })`.
-:::
 
 ## Named filters
 

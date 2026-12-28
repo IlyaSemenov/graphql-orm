@@ -53,9 +53,7 @@ export function filterQuery<Orm extends OrmTypes, Context>(
     if (modifiers?.[field]) {
       query = modifiers[field](query, value, context!) // TODO improve types, get rid of !
     } else {
-      const [tableField = field, op0] = field.split("__")
-      const op = op0?.toLowerCase()
-      // TODO: validate op
+      const [tableField = field, op] = field.split("__")
       query = orm.where(query, tableField, op, value)
     }
   }

@@ -65,6 +65,7 @@ export interface OrmAdapter<Orm extends OrmTypes> {
   /**
    * Add a condition of a client's filter.
    * The client chooses `field` and `op`, so the adapter must not let them add anything but a condition on a column.
+   * `op` keeps the client's letter case; the adapter must accept the ORM's operators in any case.
    */
   where(query: Orm["Query"], field: string, op: string | undefined, value: any): Orm["Query"]
 

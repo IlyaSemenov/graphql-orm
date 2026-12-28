@@ -95,6 +95,7 @@ export const orm: OrmAdapter<ObjectionOrmTypes> = {
   // Find
 
   where(query, field, op, value) {
+    op = op?.toLowerCase()
     op = op ? { equals: "=", exact: "=", lt: "<", lte: "<=", gt: ">", gte: ">=" }[op] || op : "="
     if (op === "=" && value === null) {
       // TODO: test if this is actually needed

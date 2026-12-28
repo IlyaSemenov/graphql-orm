@@ -26,11 +26,26 @@ function selectRelation(
   return setPlan(selected, { ...plan, relations: [...plan.relations, as] })
 }
 
-/** Whether the source of a query has a column with this name. */
-function isColumn(query: Query, name: string) {
+/** A column of the query source and the operators Orchid defines for its type. */
+interface QueryColumn {
+  operators: object
+}
+
+/** Returns the named column of the query source, or `undefined` if it does not exist. */
+function getColumn(query: Query, name: string) {
   // Older supported versions of Orchid use `shape` instead of `selectShape`.
-  const { selectShape, shape } = query.q as { selectShape?: object; shape?: object }
-  return Object.prototype.hasOwnProperty.call(selectShape ?? shape, name)
+  const { selectShape, shape } = query.q as {
+    selectShape?: Record<string, QueryColumn>
+    shape?: Record<string, QueryColumn>
+  }
+  const columns = (selectShape ?? shape)!
+  return Object.prototype.hasOwnProperty.call(columns, name) ? columns[name] : undefined
+}
+
+/** Returns the matching operator name in Orchid's original case, or `undefined` if no operator matches. */
+function findOperatorName(column: QueryColumn, op: string) {
+  const names = Object.keys(column.operators)
+  return names.find(name => name.toLowerCase() === op.toLowerCase())
 }
 
 /** Throws an error if a client's value has, at any depth, an object that some version of Orchid takes for a query. */
@@ -93,10 +108,18 @@ export const orm: OrmAdapter<OrchidOrmTypes> = {
 
   where(query, field, op, value) {
     // Orchid inserts parts of its special keys, and unknown column names in some versions, into SQL unescaped.
-    if (!isColumn(query, field)) {
+    const column = getColumn(query, field)
+    if (!column) {
       throw new Error(`Invalid filter: unknown column ${field}.`)
     }
-    return query.where({ [field]: op ? { [op]: value } : value })
+    if (!op) {
+      return query.where({ [field]: value })
+    }
+    const operatorName = findOperatorName(column, op)
+    if (!operatorName) {
+      throw new Error(`Invalid filter: unknown operator ${op} for column ${field}.`)
+    }
+    return query.where({ [field]: { [operatorName]: value } })
   },
 
   assertSafeFilterValue: assertNoQueries,

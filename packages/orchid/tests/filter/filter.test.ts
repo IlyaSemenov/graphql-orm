@@ -29,6 +29,7 @@ class PostTable extends BaseTable {
     text: t.text(),
     author_id: t.integer(),
     is_draft: t.boolean().default(false),
+    tags: t.array(t.text()).default([]),
   }))
 }
 
@@ -46,7 +47,8 @@ await db.$query`
     id serial primary key,
     text text not null,
     author_id integer not null,
-    is_draft boolean default false
+    is_draft boolean default false,
+    tags text[] not null default '{}'
   );
 `
 
@@ -55,9 +57,9 @@ await db.user.createMany([{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" 
 await db.post.createMany([
   { author_id: 1, text: "Oil price rising." },
   { author_id: 1, text: "Is communism dead yet?" },
-  { author_id: 2, text: "Latest COVID news." },
+  { author_id: 2, text: "Latest COVID news.", tags: ["health", "news"] },
   { author_id: 1, text: "Good news from China." },
-  { author_id: 2, text: "COVID vs Flu?" },
+  { author_id: 2, text: "COVID vs Flu?", tags: ["health"] },
   { author_id: 2, text: "This is draft...", is_draft: true },
 ])
 
@@ -148,6 +150,22 @@ test("filter by text__contains", async () => {
   `)
 })
 
+test("filter by operators with capital letters", async () => {
+  const ids = db.post.order("id").pluck("id")
+  expect(await asArray(filterQuery(ids, { id__notIn: [1, 2, 3, 4] }))).toEqual([5, 6])
+  expect(await asArray(filterQuery(ids, { text__startsWith: "covid" }))).toEqual([5])
+  expect(await asArray(filterQuery(ids, { text__containsSensitive: "news" }))).toEqual([3, 4])
+  expect(await asArray(filterQuery(ids, { text__containsSensitive: "News" }))).toEqual([])
+  expect(await asArray(filterQuery(ids, { tags__hasEvery: ["health"] }))).toEqual([3, 5])
+})
+
+test("filter by operators in another letter case", async () => {
+  const ids = db.post.order("id").pluck("id")
+  expect(await asArray(filterQuery(ids, { id__IN: [3, 5] }))).toEqual([3, 5])
+  expect(await asArray(filterQuery(ids, { id__notin: [1, 2, 3, 4] }))).toEqual([5, 6])
+  expect(await asArray(filterQuery(ids, { tags__HASEVERY: ["health"] }))).toEqual([3, 5])
+})
+
 test("filter by a column of a subquery", async () => {
   const posts = db.$from(db.post.select({ title: "text" }))
   expect(await asArray(filterQuery(posts, { title__contains: "flu" }))).toEqual([
@@ -191,6 +209,19 @@ test("filter by an unknown column", async () => {
   )
   expect(() => filterQuery(db.post, { constructor: 1 } as unknown as FilterValue)).toThrowError(
     "Invalid filter: unknown column constructor.",
+  )
+})
+
+test("filter by an unknown operator", async () => {
+  expect(() => filterQuery(db.post, { id__near: 1 })).toThrowError(
+    "Invalid filter: unknown operator near for column id.",
+  )
+  // The operator exists, but not for numbers.
+  expect(() => filterQuery(db.post, { id__startsWith: "1" })).toThrowError(
+    "Invalid filter: unknown operator startsWith for column id.",
+  )
+  expect(() => filterQuery(db.post, { id__constructor: 1 })).toThrowError(
+    "Invalid filter: unknown operator constructor for column id.",
   )
 })
 
