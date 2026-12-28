@@ -1,9 +1,17 @@
 name: Docs
 
+# Publishes the documentation site after a release rather than on every push, so that it describes the versions that users can install.
 on:
-  push:
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit to build (defaults to the last release)
+        required: false
+        type: string
 
 concurrency: ${{ github.workflow }}
 
@@ -15,14 +23,23 @@ permissions:
 jobs:
   build:
     name: Build
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Start at the tip of the branch, so that a rerun without an explicit commit finds the last release.
+          ref: ${{ github.ref }}
           # VitePress takes last updated times from the Git history.
           fetch-depth: 0
+
+      # The last release comes from its tag, since a resumed Publish run can start from a newer commit.
+      - name: Check out the commit to build
+        run: git checkout --detach "${COMMIT:-$(git describe --tags --abbrev=0)}"
+        env:
+          COMMIT: ${{ inputs.commit }}
 
       - name: Setup mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2

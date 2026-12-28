@@ -35,5 +35,7 @@ The tests of `packages/orchid` need a PostgreSQL database at `DATABASE_URL`; the
   - [Testing](contributing/conventions/testing.md): where to place tests and how to write them.
   - [Supported versions](contributing/conventions/supported-versions.md): how to change the supported versions of TypeScript, Node.js, and the peer dependencies.
 - [Decisions](contributing/decisions.md): trade-offs between designs, to weigh before proposing another design.
+- Development:
+  - [Publishing the documentation site](contributing/development/publishing-docs.md): when the site is published, and how to publish it between releases.
 - [Backlog](backlog.md): work to do, ideas, and questions to research.
 - [Changesets](.changeset/README.md): how to describe a user-visible change for its release.
