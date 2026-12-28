@@ -1,5 +1,22 @@
 # orchid-graphql
 
+## 2.2.1
+
+### Patch Changes
+
+- 75eb3d5: Fix aliases of page `nodes` and of fields resolved with `path`.
+  Fix repeated selections of a field or relation under different aliases with the same arguments.
+- 50acd32: Fix the TypeScript error TS4023 in projects that emit declarations of modules exporting resolvers, paginators, or graphs.
+- 82922c2: Fix the `filter` argument of paginated fields being ignored where filters are enabled.
+  A relation page follows the `filters` option of its own `r.page`, not that of the query or relation that loads its parent.
+- 05e214b: Correct the declared Node.js support to `^14.18.0 || >=16.0.0`: on earlier versions, `require()` of the package fails.
+- da04fc3: Fix SQL injection through filters, which let clients read rows and tables that the resolvers do not expose.
+  Filters now accept only named filters and columns of the type without a table prefix; use a named filter for `OR` conditions or columns of related tables.
+- 40e2f11: Fix `r.field` transforms receiving a list of rows instead of the page of a sibling `r.page` field.
+- 40e2f11: Fix `transform` of `r.field` and `r.table` being skipped for types loaded through a relation, which returned values that the transform masks.
+  An `afterQuery` hook that a custom field resolver adds to a root query receives the values before these transforms; to process the transformed values, use `query.transform`.
+- 44c9f1b: Fix the `transform` option of `r.relation` and `r.page` being ignored.
+
 ## 2.2.0
 
 ### Minor Changes

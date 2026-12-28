@@ -1,5 +1,19 @@
 # objection-graphql-resolver
 
+## 7.8.1
+
+### Patch Changes
+
+- 75eb3d5: Fix aliases of page `nodes` and of fields resolved with `path`.
+  Fix repeated selections of a field or relation under different aliases with the same arguments.
+- 50acd32: Fix the TypeScript error TS4023 in projects that emit declarations of modules exporting resolvers, paginators, or graphs.
+- 82922c2: Fix the `filter` argument of paginated fields being ignored where filters are enabled.
+  A relation page follows the `filters` option of its own `r.page`, not that of the query or relation that loads its parent.
+- 05e214b: Correct the declared Node.js support to `^14.18.0 || >=16.0.0`: on earlier versions, `require()` of the package fails.
+- f0629d1: Fix SQL queries running twice when a resolver returns the result of `graph.resolve` or `graph.resolvePage` without `await` under Apollo Server.
+- 44c9f1b: Fix the `transform` option of `r.relation` and `r.page` being ignored.
+- a86acaf: Fix `r.field` transforms missing a sibling `r.page` result when the client selects the page after the transformed field.
+
 ## 7.8.0
 
 ### Minor Changes
