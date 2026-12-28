@@ -1,6 +1,7 @@
-import type { OrmTypes, SortOrder } from "../orm/orm"
+import type { OrmAdapter, SortOrder } from "../orm/orm"
+import type { ResolveTree } from "../resolvers/resolve-tree"
 
-import type { PaginateContext, Paginator } from "./base"
+import type { Paginator } from "./base"
 
 export function defineCursorPaginator(options: Partial<CursorPaginatorOptions> = {}) {
   return new CursorPaginator(options)
@@ -21,7 +22,7 @@ export interface CursorPaginatorPage<M> {
   cursor?: string
 }
 
-class CursorPaginator<Orm extends OrmTypes, Context> implements Paginator<Orm, Context> {
+class CursorPaginator implements Paginator<any, any> {
   readonly path = ["nodes"]
 
   readonly pageSize: number
@@ -39,7 +40,17 @@ class CursorPaginator<Orm extends OrmTypes, Context> implements Paginator<Orm, C
     })
   }
 
-  paginate(query: Orm["Query"], context: PaginateContext<Orm, Context>) {
+  // The parameter accepts any `PaginateContext`, but does not name the GraphQL context.
+  // Otherwise TypeScript would infer the context type of `r.page` from this method, as `unknown`, rather than from the graph.
+  // Keep this type inline so consumers can emit declarations for exported cursor paginators without importing a private type.
+  paginate(
+    query: any,
+    context: {
+      graph: { orm: OrmAdapter<any>; [key: string]: any }
+      tree: ResolveTree
+      [key: string]: any
+    },
+  ): any {
     const { orm } = context.graph
     const { args } = context.tree
 

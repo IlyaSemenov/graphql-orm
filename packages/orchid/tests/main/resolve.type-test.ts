@@ -51,6 +51,48 @@ const graph = r.graph<Context>({
 
 declare const ctx: { info: GraphQLResolveInfo; context: Context }
 
+test("callbacks of paginated relations have the context type of the graph", () => {
+  const sharedPaginator = r.cursor()
+  r.graph<Context>({
+    Post: r.table(db.post, {
+      fields: {
+        comments: r.page(r.cursor(), {
+          modify(query, { context }) {
+            expectTypeOf(context).toEqualTypeOf<Context>()
+            return query.where({ id: context.postId })
+          },
+          transform(page, _post, { context }) {
+            expectTypeOf(context).toEqualTypeOf<Context>()
+            return page
+          },
+        }),
+        replies: r.page(sharedPaginator, {
+          modify(query, { context }) {
+            expectTypeOf(context).toEqualTypeOf<Context>()
+            return query
+          },
+        }),
+      },
+    }),
+  })
+})
+
+test("a custom paginator gives its context type to callbacks and can call the cursor paginator", () => {
+  const paginator: r.Paginator<r.OrmTypes, Context> = {
+    path: ["nodes"],
+    paginate(query, { graph, tree, schema, context }) {
+      expectTypeOf(context).toEqualTypeOf<Context>()
+      return r.cursor().paginate(query, { graph, tree, schema, context })
+    },
+  }
+  r.page(paginator, {
+    modify(query, { context }) {
+      expectTypeOf(context).toEqualTypeOf<Context>()
+      return query.where({ id: context.postId })
+    },
+  })
+})
+
 test("valid query type", () => {
   expectTypeOf(graph.resolve(db.post, ctx)).toEqualTypeOf<Promise<unknown>>()
   expectTypeOf(graph.resolve<Post[]>(db.post.all(), ctx)).toEqualTypeOf<Promise<Post[]>>()
