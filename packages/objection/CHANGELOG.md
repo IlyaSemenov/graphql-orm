@@ -1,5 +1,12 @@
 # objection-graphql-resolver
 
+## 7.8.2
+
+### Patch Changes
+
+- 8b9b271: Fix ignored filters and failing fields with names like `constructor` inherited from `Object.prototype`.
+- f907012: Fix incorrect inference of the GraphQL context as `unknown` in the `modify` and `transform` callbacks of `r.page` with `r.cursor`.
+
 ## 7.8.1
 
 ### Patch Changes

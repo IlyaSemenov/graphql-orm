@@ -1,5 +1,13 @@
 # orchid-graphql
 
+## 2.2.2
+
+### Patch Changes
+
+- 8b9b271: Fix ignored filters and failing fields with names like `constructor` inherited from `Object.prototype`.
+- 8d2edba: Fix unknown operator errors for filters such as `id__notIn` and `name__startsWith`.
+- f907012: Fix incorrect inference of the GraphQL context as `unknown` in the `modify` and `transform` callbacks of `r.page` with `r.cursor`.
+
 ## 2.2.1
 
 ### Patch Changes
