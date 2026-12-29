@@ -4,7 +4,7 @@
 
 - Write the user documentation of each public package as the VitePress site in its `docs/`, which GitHub Pages publishes.
 - Keep the `README.md` of a package short and link to its site.
-- Add every new page to the sidebar: a page that both packages share in `packages/base/docs/config.ts`, and a page of one package to `ormPages` in its `docs/.vitepress/config.ts`.
+- Add every new page to the sidebar: a page that all packages share in `packages/base/docs/config.ts`, and a page of one package to `ormPages` in its `docs/.vitepress/config.ts`.
 - Keep the main sample of a package README in sync with the package's `playground/readme.sample.ts` and `tests/main/readme-sample.test.ts`, and its client query with the one in `docs/getting-started.md`.
 
 ## Content

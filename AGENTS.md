@@ -2,7 +2,7 @@
 
 ## Overview
 
-This monorepo contains helper libraries for resolving GraphQL queries through Objection.js and Orchid ORM.
+This monorepo contains helper libraries for resolving GraphQL queries through Objection.js, Orchid ORM, and kern-orm.
 
 Before changing a package's public API, behavior, supported runtimes, or user documentation, read the pages of its documentation site in its `docs/` that the change affects.
 
@@ -11,7 +11,7 @@ Before starting a task, find the documents that cover it in the [project documen
 ## Scope
 
 - Keep shared ORM-independent logic in `packages/base`.
-- Keep ORM-specific integrations in their respective `packages/objection` and `packages/orchid` packages.
+- Keep ORM-specific integrations in their respective `packages/objection`, `packages/orchid`, and `packages/kern` packages.
 - Keep production code inside each package's `src/` directory.
 - Name a directory of one concept in the singular, such as `filter/`, and a directory of like items in the plural, such as `resolvers/`.
 - Keep each package's `src/index.ts` limited to explicit public exports.
@@ -24,7 +24,7 @@ Before starting a task, find the documents that cover it in the [project documen
   Make those that ease the change, and propose the others in the final report, listed apart from its fixes.
 - Give a domain rule or contract a function of its own at its first use, such as how a cursor is encoded or which values a filter operator accepts, so that the next use finds it; move such a function to a module of its own when several modules use it.
   Do not extract code that only looks alike.
-- Move logic that both ORM packages repeat into `packages/base`.
+- Move logic that several ORM packages repeat into `packages/base`.
 - Split a module when it holds several distinct concepts that read better apart.
 - Before adding a helper, search for an existing one that does the same.
 - Check a call or a value that types reject against an interface whose only property is named after the reason, such as `NotAKey`, rather than against `never`, so that the error tells the reason.

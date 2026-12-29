@@ -10,12 +10,13 @@ const pagesBase = "/graphql-orm/"
 const packages = {
   "objection-graphql-resolver": { orm: "Objection.js", directory: "objection" },
   "orchid-graphql": { orm: "Orchid ORM", directory: "orchid" },
+  "@kern-orm/graphql": { orm: "kern-orm", directory: "kern" },
 }
 
 /** Options of a package's documentation site. */
 export interface PackageSiteOptions {
   description: string
-  /** Pages of ORM-specific features, appended to the guide pages that both packages share. */
+  /** Pages of ORM-specific features, appended to the guide pages that all packages share. */
   ormPages?: DefaultTheme.SidebarItem[]
 }
 
@@ -38,7 +39,7 @@ export function definePackageSiteConfig(
         { text: "Guide", link: "/getting-started" },
         {
           text: orm,
-          // Relative URLs with a target: the other package's site is a sibling outside `base`, and the target makes the router load it as another site.
+          // Relative URLs with a target: another package's site is a sibling outside `base`, and the target makes the router load it as another site.
           // The relative URL resolves the same from every page while the pages are not nested in subdirectories.
           items: Object.values(packages).map(other => ({
             text: other.orm,
@@ -79,7 +80,7 @@ export function definePackageSiteConfig(
 export function defineRootSiteConfig(): UserConfig<DefaultTheme.Config> {
   return {
     title: "graphql-orm",
-    description: "Resolve GraphQL queries with Objection.js and Orchid ORM",
+    description: "Resolve GraphQL queries with Objection.js, Orchid ORM, and kern-orm",
     base: pagesBase,
     cleanUrls: true,
     themeConfig: {

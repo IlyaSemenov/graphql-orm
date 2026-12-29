@@ -15,6 +15,10 @@ hero:
       text: Use with Orchid ORM
       link: /orchid/
       target: _self
+    - theme: brand
+      text: Use with kern-orm
+      link: /kern/
+      target: _self
     - theme: alt
       text: GitHub
       link: https://github.com/IlyaSemenov/graphql-orm

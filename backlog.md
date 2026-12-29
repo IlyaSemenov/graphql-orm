@@ -6,7 +6,6 @@
 
 ## Later
 
-- [Package for kern-orm](backlog/kern-orm-package.md): a third public package, after kern-orm reaches 1.0.
 - [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): one field selected under several aliases with different arguments breaks resolution.
 - [Zero page size](backlog/zero-page-size.md): `take: 0` fails in Objection on a non-empty result.
 - [Objection extra page row](backlog/objection-extra-page-row.md): `transform` callbacks also run for a row that the page does not return, so its error fails the page.

@@ -1,7 +1,7 @@
 {
   "name": "graphql-orm",
   "private": true,
-  "description": "Common base for objection-graphql-resolver and orchid-graphql",
+  "description": "Common base for objection-graphql-resolver, orchid-graphql, and @kern-orm/graphql",
   "license": "MIT",
   "author": "Ilya Semenov",
   "type": "module",

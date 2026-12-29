@@ -23,8 +23,8 @@
 
 - Give the query that reproduces the bug and the expected result.
 - When the user documentation shows a "Currently broken" warning or a workaround for the bug, name those pages in its item.
-- Once the bug is fixed, update every warning and workaround it has on the pages of both sites.
-  If only one package is fixed, keep the remaining scope in the item and the documentation.
+- Once the bug is fixed, update every warning and workaround it has on the pages of every site.
+  If only some packages are fixed, keep the remaining scope in the item and the documentation.
 
 ## Plans
 

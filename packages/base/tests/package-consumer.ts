@@ -1,4 +1,4 @@
-// The package test that both public packages share: checks a packed package as a consumer project installs it.
+// The package test that the public packages share: checks a packed package as a consumer project installs it.
 // See contributing/decisions/testing/package-tests-on-sources.md.
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
@@ -7,7 +7,7 @@ import { type CheckDeclarationsOptions, type Consumer, createConsumer } from "np
 
 /** Options of the package test. */
 export interface PackageConsumerOptions {
-  /** Directory with the modules of the consumer: `main.ts` runs queries and prints their results, and `commonjs.cts` loads the CommonJS build. */
+  /** Directory with the modules of the consumer: `main.ts` runs queries and prints their results, and `commonjs.cts` loads the package from CommonJS. */
   fixtures: string
   /** Additional packages that the consumer needs, such as database drivers, each with the name under which the repository installs it. */
   dependencies: Record<string, string>
@@ -45,7 +45,7 @@ export function testPackageConsumer({
       60_000,
     )
 
-    test("loads as CommonJS", () => consumer.run("node", ["commonjs.cts"]), 60_000)
+    test("loads from CommonJS", () => consumer.run("node", ["commonjs.cts"]), 60_000)
   })
 
   test("type-checks and resolves queries with the minimum TypeScript and GraphQL.js", async () => {

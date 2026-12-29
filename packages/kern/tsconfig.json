@@ -1,0 +1,13 @@
+{
+  "extends": "@tsconfig/bun",
+  "compilerOptions": {
+    "types": ["bun"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "paths": {
+      "@kern-orm/graphql": ["./src"],
+      "graphql-orm": ["../base/src"]
+    }
+  },
+  "include": ["src/**/*.ts", "*.ts", "docs/.vitepress/**/*.ts"]
+}

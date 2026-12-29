@@ -14,7 +14,7 @@ bun install
 Run a script below with `bun run <script>`.
 In the root directory, it covers all packages; in the directory of a public package, such as `packages/orchid`, only that package.
 
-The tests of `packages/orchid` need a PostgreSQL database at `DATABASE_URL`; the tests of `packages/objection` use in-memory SQLite.
+The tests of `packages/orchid` and `packages/kern` need a PostgreSQL database at `DATABASE_URL`; the tests of `packages/objection` use in-memory SQLite.
 
 ## Scripts
 

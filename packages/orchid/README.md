@@ -8,7 +8,7 @@ A helper library to resolve GraphQL queries directly with [Orchid ORM](https://o
 - Filters queries with GraphQL arguments like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
 - Limits the exposed fields, restricts rows with query modifiers, and post-processes field values per viewer.
 
-_Note that there is a sister project: `objection-graphql-resolver` which does the same for [Objection.js ORM](https://vincit.github.io/objection.js/)._
+_For other ORMs, see `objection-graphql-resolver` for [Objection.js](https://vincit.github.io/objection.js/) and `@kern-orm/graphql` for [kern-orm](https://ilyasemenov.github.io/kern-orm/)._
 
 See the [documentation](https://ilyasemenov.github.io/graphql-orm/orchid/).
 

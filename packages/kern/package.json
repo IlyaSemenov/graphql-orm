@@ -1,0 +1,67 @@
+{
+  "name": "@kern-orm/graphql",
+  "version": "0.0.0",
+  "description": "kern-orm extension: resolve GraphQL queries with kern-orm",
+  "keywords": [
+    "graphql",
+    "kern-orm",
+    "postgres",
+    "resolver",
+    "typescript"
+  ],
+  "homepage": "https://ilyasemenov.github.io/graphql-orm/kern/",
+  "bugs": "https://github.com/IlyaSemenov/graphql-orm/issues",
+  "license": "MIT",
+  "author": "Ilya Semenov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IlyaSemenov/graphql-orm.git",
+    "directory": "packages/kern"
+  },
+  "files": [
+    "README.md",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "bun --watch playground/readme.sample.ts",
+    "build": "tsdown",
+    "docs:build": "vitepress build docs",
+    "docs:dev": "vitepress dev docs",
+    "docs:preview": "vitepress preview docs",
+    "test": "bun test",
+    "test:package": "bun run build && bun test ./tests/package/consumer.package-test.ts",
+    "types": "bun check && bun check -p tests",
+    "prepublishOnly": "bun run build"
+  },
+  "dependencies": {
+    "@kern-orm/pagination": "^0.3.0"
+  },
+  "devDependencies": {
+    "@apollo/server": "^5.5.2",
+    "@tsconfig/bun": "^1.0.12",
+    "@types/bun": "^1.5.0",
+    "graphql": "^16.15.0",
+    "graphql-tag": "^2.12.7",
+    "kern-orm": "^1.1.0",
+    "postgres": "^4.1.1",
+    "vitepress": "^1.6.4"
+  },
+  "peerDependencies": {
+    "graphql": "^16 || ^17",
+    "kern-orm": "^1.1.0"
+  },
+  "engines": {
+    "bun": ">=1.4",
+    "node": ">=24"
+  }
+}

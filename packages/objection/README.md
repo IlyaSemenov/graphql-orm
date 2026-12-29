@@ -9,7 +9,7 @@ A helper library to resolve GraphQL queries directly with [Objection.js](https:/
 - Filters queries with GraphQL arguments like `{ date: "2020-10-01", category__in: ["News", "Politics"] }`.
 - Limits the exposed fields, restricts rows with query modifiers, and post-processes field values per viewer.
 
-_Note that there is a sister project: `orchid-graphql` which does the same for [Orchid ORM](https://orchid-orm.netlify.app)._
+_For other ORMs, see `orchid-graphql` for [Orchid ORM](https://orchid-orm.netlify.app) and `@kern-orm/graphql` for [kern-orm](https://ilyasemenov.github.io/kern-orm/)._
 
 See the [documentation](https://ilyasemenov.github.io/graphql-orm/objection/).
 

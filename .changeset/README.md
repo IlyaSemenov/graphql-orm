@@ -5,10 +5,10 @@ See the [Changesets documentation](https://github.com/changesets/changesets) for
 
 ## Adding a changeset
 
-- Add one `.changeset/*.md` file for each independently releasable user-visible change to `objection-graphql-resolver` or `orchid-graphql`.
+- Add one `.changeset/*.md` file for each independently releasable user-visible change to `objection-graphql-resolver`, `orchid-graphql`, or `@kern-orm/graphql`.
 - Do not add changesets for internal refactors, maintenance, tests, or documentation changes that do not require a package release.
 - List every affected public package in the frontmatter, and only public packages.
-  The public packages bundle the private ones: a change to `graphql-orm` in `packages/base` affects both public packages, and a change to `objection-pagination` affects `objection-graphql-resolver`.
+  The public packages bundle the private ones: a change to `graphql-orm` in `packages/base` affects all public packages, and a change to `objection-pagination` affects `objection-graphql-resolver`.
 - Choose the SemVer bump from the public contract of each listed package: `patch` for backward-compatible fixes, `minor` for backward-compatible functionality, and `major` for breaking changes.
 - Create `.changeset/<unique-name>.md` with this format:
 
