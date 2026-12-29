@@ -1,10 +1,10 @@
 import { describe, expect } from "bun:test"
 
 import * as r from "@kern-orm/graphql"
-import { sql } from "kern-orm"
+import { bindSchema, declareTable, defineSchema, sql } from "kern-orm"
 import * as t from "kern-orm/types"
 
-import { createClient, db, recordStatements, test, useBlog } from "../setup"
+import { createClient, database, db, recordStatements, test, useBlog } from "../setup"
 
 useBlog()
 
@@ -17,6 +17,7 @@ const typeDefs = `
     upper_name: String!
     posts_count: Int!
     missing: String
+    constructor: String
   }
 
   type Query {
@@ -81,6 +82,30 @@ test("resolves renamed and computed fields", async () => {
   })
 })
 
+// A plain object inherits `constructor` from `Object.prototype`.
+test("resolves a column named constructor of a table with named filters", async () => {
+  const member = declareTable("user", {
+    id: t.integer.primaryKey(),
+    constructor: t.text.columnName("name"),
+  })
+  const memberDb = bindSchema(defineSchema({ member }), database)
+  const graph = r.graph({
+    User: r.table(memberDb.member, { modifiers: { first: query => query.limit(1) } }),
+  })
+  const client = createClient({
+    typeDefs,
+    resolvers: {
+      Query: {
+        all: (_parent, { id }, context, info) =>
+          graph.resolve(memberDb.member.find(id), { context, info }),
+      },
+    },
+  })
+  expect(await client.request("{ user: all { constructor } }")).toEqual({
+    user: { constructor: "Alice" },
+  })
+})
+
 test("rejects a field without a column", async () => {
   await expect(client.request("{ all { missing } }")).rejects.toThrow(
     'Table user has no column "missing".',
@@ -94,6 +119,9 @@ describe("access to fields", () => {
     })
     await expect(client.request("{ listed { password } }")).rejects.toThrow(
       "No field resolver defined for field User.password",
+    )
+    await expect(client.request("{ listed { constructor } }")).rejects.toThrow(
+      "No field resolver defined for field User.constructor",
     )
   })
 

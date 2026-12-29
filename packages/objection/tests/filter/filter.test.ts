@@ -221,6 +221,31 @@ test("filter by parametrized modifier (search)", async () => {
   ).toMatchInlineSnapshot(`[]`)
 })
 
+test("call a modifier from another one through this", async () => {
+  const modifiers: FilterModifiers = {
+    author: (query, id: number) => query.where({ author_id: id }),
+    constructor(query: any, id: number, context: any) {
+      return this.author!(query, id, context)
+    },
+  }
+  const filter = { constructor: 2 } as unknown as FilterValue
+  expect(await filterQuery(PostModel.query(), filter, { modifiers }).resultSize()).toBe(3)
+})
+
+test("filter by a column whose modifier is undefined", async () => {
+  const modifiers = { author_id: undefined } as unknown as FilterModifiers
+  expect(await filterQuery(PostModel.query(), { author_id: 2 }, { modifiers }).resultSize()).toBe(3)
+})
+
+// A plain object inherits `constructor` from `Object.prototype`.
+test("filter by a column named constructor", () => {
+  expect(
+    filterQuery(PostModel.query(), { constructor: 1 } as unknown as FilterValue)
+      .toKnexQuery()
+      .toSQL().sql,
+  ).toBe("select `post`.* from `post` where `constructor` = ?")
+})
+
 test("no filter", async () => {
   expect(toJson(await filterQuery(PostModel.query().count(), null))).toMatchInlineSnapshot(`
     [

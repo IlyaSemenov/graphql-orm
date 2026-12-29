@@ -189,6 +189,22 @@ test("filter by parametrized modifier (search)", async () => {
   `)
 })
 
+test("call a modifier from another one through this", async () => {
+  const modifiers: FilterModifiers = {
+    author: (query, id: number) => query.where({ author_id: id }),
+    constructor(query: any, id: number, context: any) {
+      return this.author!(query, id, context)
+    },
+  }
+  const filter = { constructor: 2 } as unknown as FilterValue
+  expect(await filterQuery(db.post.count(), filter, { modifiers })).toBe(3)
+})
+
+test("filter by a column whose modifier is undefined", async () => {
+  const modifiers = { author_id: undefined } as unknown as FilterModifiers
+  expect(await filterQuery(db.post.count(), { author_id: 2 }, { modifiers })).toBe(3)
+})
+
 test("no filter", async () => {
   expect(await filterQuery(db.post.count(), null)).toMatchInlineSnapshot(`6`)
   expect(await filterQuery(db.post.count(), undefined)).toMatchInlineSnapshot(`6`)

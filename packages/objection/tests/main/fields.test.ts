@@ -5,7 +5,7 @@ import { Model } from "objection"
 import * as r from "objection-graphql-resolver"
 
 import type { Resolvers } from "../setup"
-import { setup } from "../setup"
+import { createClient, setup } from "../setup"
 
 class UserModel extends Model {
   static tableName = "user"
@@ -20,6 +20,7 @@ const schema = gql`
     id: Int!
     name: String!
     password: String!
+    constructor: String
   }
 
   type Query {
@@ -168,6 +169,16 @@ test("model resolver fields access", async () => {
     `),
   ).rejects.toThrow("No field resolver defined for field User.password")
 
+  await expect(
+    client.request(gql`
+      {
+        user: secure_user(id: 1) {
+          constructor
+        }
+      }
+    `),
+  ).rejects.toThrow("No field resolver defined for field User.constructor")
+
   expect(
     await client.request(gql`
       {
@@ -197,4 +208,44 @@ test("model resolver fields access", async () => {
   ).toEqual({
     user: { id: 1, name: "Alice", password: "secret" },
   })
+})
+
+// A plain object inherits `toString` from `Object.prototype`.
+test("column named toString of a model with modifiers", async () => {
+  class MemberModel extends Model {
+    static tableName = "member"
+  }
+  const graph = r.graph({
+    Member: r.model(MemberModel, { modifiers: { first: query => query.where({ id: 1 }) } }),
+  })
+  const client = await createClient({
+    typeDefs: gql`
+      type Member {
+        toString: String!
+      }
+      type Query {
+        members: [Member!]!
+      }
+    `,
+    resolvers: {
+      Query: {
+        members: (_parent, _args, context, info) =>
+          graph.resolve(MemberModel.query(), { context, info }),
+      },
+    },
+  })
+  await knex.schema.createTable("member", table => {
+    table.increments("id").notNullable().primary()
+    table.string("toString").notNullable()
+  })
+  await knex("member").insert({ toString: "Alice" })
+  expect(
+    await client.request(gql`
+      {
+        members {
+          toString
+        }
+      }
+    `),
+  ).toEqual({ members: [{ toString: "Alice" }] })
 })

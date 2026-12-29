@@ -563,6 +563,8 @@ describe("invalid filter keys and values", () => {
     ["NOT", { id: 1 }],
     ["user.name", "Alice"],
     ['id" = 0 OR true OR "id', 1],
+    // A plain object inherits `constructor` from `Object.prototype`.
+    ["constructor", 1],
   ])("reject the key %s", async (key, value) => {
     await expect(filterPosts({ [key]: value })).rejects.toThrow("Invalid filter: unknown column")
   })

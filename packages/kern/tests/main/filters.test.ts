@@ -141,6 +141,13 @@ describe("filter argument", () => {
       posts: [{ id: 1 }, { id: 3 }, { id: 5 }],
     })
   })
+
+  // A plain object inherits `constructor` from `Object.prototype`.
+  test("rejects the key constructor without such a column or named filter", async () => {
+    await expect(client.request("{ posts(filter: { constructor: 1 }) { id } }")).rejects.toThrow(
+      'Table post has no column "constructor".',
+    )
+  })
 })
 
 describe("filterQuery", () => {
@@ -195,6 +202,21 @@ describe("filterQuery", () => {
     }
     const query = r.filterQuery(db.post, { mine: true }, { modifiers, context: { userId: 2 } })
     expect(await query.count()).toBe(3)
+  })
+
+  test("lets a modifier call another one through this", async () => {
+    const modifiers: FilterModifiers = {
+      author: (query, id: number) => query.where({ authorId: id }),
+      constructor(query: any, id: number, context: any) {
+        return this.author!(query, id, context)
+      },
+    }
+    expect(await r.filterQuery(db.post, { constructor: 2 } as any, { modifiers }).count()).toBe(3)
+  })
+
+  test("filters by the column when its modifier is undefined", async () => {
+    const modifiers = { authorId: undefined } as unknown as FilterModifiers
+    expect(await r.filterQuery(db.post, { authorId: 2 }, { modifiers }).count()).toBe(3)
   })
 
   test.each<[any, string]>([

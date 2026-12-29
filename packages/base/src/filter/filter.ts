@@ -1,4 +1,5 @@
 import type { OrmAdapter, OrmTypes } from "../orm/orm"
+import { getOwnValue } from "../utils/get-own-value"
 import { isPlainObject } from "../utils/is-plain-object"
 
 // TODO: per-field definitions
@@ -50,8 +51,10 @@ export function filterQuery<Orm extends OrmTypes, Context>(
     }
     // Modifiers pass their values to the ORM too.
     orm.assertSafeFilterValue?.(value)
-    if (modifiers?.[field]) {
-      query = modifiers[field](query, value, context!) // TODO improve types, get rid of !
+    const modifier = getOwnValue(modifiers, field)
+    if (modifier) {
+      // A modifier can use the others through `this`.
+      query = modifier.call(modifiers, query, value, context!) // TODO improve types, get rid of !
     } else {
       const [tableField = field, op] = field.split("__")
       query = orm.where(query, tableField, op, value)

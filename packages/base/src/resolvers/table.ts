@@ -1,6 +1,7 @@
 import type { FilterModifier, FilterValue } from "../filter"
 import { filterQuery } from "../filter"
 import type { OrmAdapter, OrmTypes } from "../orm/orm"
+import { getOwnValue } from "../utils/get-own-value"
 import { runAfterQuery } from "../utils/run-after"
 
 import type { FieldResolver } from "./field"
@@ -120,7 +121,7 @@ export class TableResolver<Orm extends OrmTypes, Context> {
     const selectedFields = getSelectedFields(tree).map(subtree => {
       const field = subtree.name
       const r: FieldResolver<Orm, Context> | undefined =
-        this.tableFieldResolvers?.[field] ||
+        getOwnValue(this.tableFieldResolvers, field) ||
         (allowAllFields ? this._getDefaultFieldResolver(field) : undefined)
       if (!r) {
         throw new Error(`No field resolver defined for field ${type}.${field}.`)
@@ -164,7 +165,10 @@ export class TableResolver<Orm extends OrmTypes, Context> {
    */
   _getDefaultFieldResolver(field: string, tableField?: string): FieldResolver<Orm, Context> {
     const tableFieldLookup = tableField || field
-    if (this.options.modifiers?.[tableFieldLookup] || this.virtualFields.has(tableFieldLookup)) {
+    if (
+      getOwnValue(this.options.modifiers, tableFieldLookup) ||
+      this.virtualFields.has(tableFieldLookup)
+    ) {
       // Keep query as is.
       return query => query
     } else if (this.relations.has(tableFieldLookup)) {

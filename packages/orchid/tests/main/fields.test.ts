@@ -16,7 +16,17 @@ class UserTable extends BaseTable {
   }))
 }
 
+class MemberTable extends BaseTable {
+  readonly table = "member"
+
+  columns = this.setColumns(t => ({
+    id: t.identity().primaryKey(),
+    constructor: t.text(),
+  }))
+}
+
 const db = await createDb({
+  member: MemberTable,
   user: UserTable,
 })
 
@@ -26,6 +36,10 @@ await db.$query`
     name varchar(100) not null,
     password varchar(32) not null
   );
+  create table member (
+    id serial primary key,
+    constructor text not null
+  );
 `
 
 const schema = gql`
@@ -33,6 +47,7 @@ const schema = gql`
     id: Int!
     name: String!
     password: String!
+    constructor: String
   }
 
   type Query {
@@ -175,6 +190,16 @@ test("table resolver fields access", async () => {
     `),
   ).rejects.toThrow("No field resolver defined for field User.password")
 
+  await expect(
+    client.request(gql`
+      {
+        user: secure_user(id: 1) {
+          constructor
+        }
+      }
+    `),
+  ).rejects.toThrow("No field resolver defined for field User.constructor")
+
   expect(
     await client.request(gql`
       {
@@ -204,4 +229,39 @@ test("table resolver fields access", async () => {
   ).toEqual({
     user: { id: 1, name: "Alice", password: "secret" },
   })
+})
+
+// A plain object inherits `constructor` from `Object.prototype`.
+test("column named constructor of a table with modifiers", async () => {
+  await db.member.create({ constructor: "Alice" })
+  const graph = r.graph({
+    Member: r.table(db.member, { modifiers: { first: query => query.where({ id: 1 }) } }),
+  })
+  const client = await createClient({
+    typeDefs: gql`
+      type Member {
+        id: Int!
+        constructor: String!
+      }
+      type Query {
+        members: [Member!]!
+      }
+    `,
+    resolvers: {
+      Query: {
+        members: async (_parent, _args, context, info) =>
+          await graph.resolve(db.member, { context, info }),
+      },
+    },
+  })
+  expect(
+    await client.request(gql`
+      {
+        members {
+          id
+          constructor
+        }
+      }
+    `),
+  ).toEqual({ members: [{ id: 1, constructor: "Alice" }] })
 })
