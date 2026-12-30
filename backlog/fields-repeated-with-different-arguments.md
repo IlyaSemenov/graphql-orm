@@ -1,25 +1,27 @@
 # Fields repeated with different arguments
 
-In all packages, a query that selects one field of an object under several aliases with different arguments breaks, while selections with the same arguments are merged and work.
+In all packages, the following fields fail with an error when a query selects them several times with different arguments.
 
-On the schemas of `tests/main/filters.test.ts` of `packages/objection` and `packages/orchid`:
+## Fields computed in SQL from their arguments
 
-- `{ user(id: 1) { a: posts(filter: { id: 1 }) { id } b: posts(filter: { id: 2 }) { id } } }` returns no posts under both aliases in objection-graphql-resolver, which applies both filters to one relation, and fails with `table name "posts" specified more than once` in orchid-graphql;
-- `{ user(id: 1) { a: posts_page(filter: { id: 1 }) { nodes { id } } b: posts_page(filter: { id: 2 }) { nodes { id } } } }` fails with `Paginator called for single result query.` in objection-graphql-resolver, and with `table name "posts_page" specified more than once` in orchid-graphql.
+`{ user(id: 1) { a: posts_count(min_id: 1) b: posts_count(min_id: 5) } }` fails when `posts_count` is a function, or an `r.field` with `modify`, that reads `min_id` from `tree.args`.
+Expected: each alias has the value for its own arguments.
 
-In @kern-orm/graphql, such a query of a relation or a page fails with an error that tells the reason, since kern-orm would give the rows of the last selection under every alias (`packages/kern/src/orm/orm.ts`).
+The cause: the function selects its value under the name of the GraphQL field, so the query can hold only one.
+`resolveSelection` in `packages/base/src/resolvers/repeated-fields.ts` therefore runs the function once, and rejects reading the arguments that differ.
 
-Expected: each alias has the rows for its own arguments.
+Open, which way to select several values:
 
-A field of `r.field` with `transform` that is repeated with different arguments is transformed once per selection, each time from the result of the previous one, in objection-graphql-resolver.
-A field computed in SQL from its arguments gives the value of one of the selections under every alias in @kern-orm/graphql.
+- The context of the function gets the name to select the value under, such as `query.select(user => ({ [as]: ... }))`.
+  It works with every ORM, but existing functions must adopt it, and the graph must tell the functions that did not.
+- The graph calls the function for each selection and renames the selected field.
+  Existing functions work unchanged, but the ORM must be able to rename a field of a query, which kern-orm 1.1.0 has no public API for.
 
-The cause: field resolvers load a value under the name of the GraphQL field, which all its aliases share (`packages/base/src/resolvers/relation.ts`, `packages/base/src/resolvers/page.ts`).
-`getSelectedFields` in `packages/base/src/resolvers/resolve-tree.ts` merges only the selections with the same arguments.
-For the same reason, repeating a field of `path` or the `nodes` of a page with different arguments throws an error there.
+## Nodes of a page and fields of a path
 
-Documentation: "Currently broken" warning on the Relations, Pagination, and Filters pages of all packages.
+Two kinds of queries fail, because `findSelectedField` in `packages/base/src/resolvers/resolve-tree.ts` expects one selection of each field on the way to the objects:
 
-Open:
+- `{ users { a: nodes(limit: 1) { id } b: nodes(limit: 2) { id } } }` of a page;
+- `{ login { a: user(version: 1) { id } b: user(version: 2) { id } } }`, when the resolver of `login` calls `graph.resolve` with `path: ["user"]`.
 
-- How GraphQL gets the value of each alias: its default field resolver reads the property named after the field, but calls it with the arguments and `info` when it is a function, which would change what `transform` callbacks and field resolvers of applications read from the object.
+Open: whether applications need them, and what `graph.resolve` with `path` would return for several selections.

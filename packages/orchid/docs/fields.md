@@ -104,6 +104,7 @@ const graph = r.graph({
 ```
 
 `transform` may return a promise.
+Return a new value instead of changing the loaded one.
 The `context` property of the third argument holds the GraphQL context.
 
 `instance` is the object with the other columns, relations, and pages that the client selected.

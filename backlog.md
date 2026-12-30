@@ -6,7 +6,7 @@
 
 ## Later
 
-- [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): one field selected under several aliases with different arguments breaks resolution.
+- [Fields repeated with different arguments](backlog/fields-repeated-with-different-arguments.md): fields computed in SQL from their arguments, the `nodes` of a page, and fields of `path` reject several selections with different arguments.
 - [Zero page size](backlog/zero-page-size.md): `take: 0` fails in Objection on a non-empty result.
 - [Objection extra page row](backlog/objection-extra-page-row.md): `transform` callbacks also run for a row that the page does not return, so its error fails the page.
 - [Orchid deep relation chains](backlog/orchid-deep-relation-chains.md): Orchid ORM fails on deep chains of the same relations.

@@ -25,7 +25,10 @@ export const db = bindSchema(defineSchema({ user: userTable }), database)
 export const paginator = r.cursor({ take: 10 })
 export const page = r.page(paginator)
 export const relation = r.relation({ filters: true })
-export const upperCase = r.field({ transform: (value: string) => value.toUpperCase() })
+export const upperCase = r.field({
+  transform: (value: string, _user, { tree }) =>
+    `${value.toUpperCase()}${String(tree.args.suffix ?? "")}`,
+})
 
 /** Arguments and selected fields received by the row modifier, keyed by field name. */
 export const selections: Record<string, { args: unknown; fields: string[] }> = {}

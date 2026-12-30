@@ -63,9 +63,11 @@ export function testPackageConsumer({
 async function expectResolvedQueries(consumer: Consumer, runtime: string) {
   const { stdout } = await consumer.run(runtime, ["main.ts"])
   expect(JSON.parse(stdout) as unknown).toEqual({
-    result: { data: { users: [{ name: "ALICE" }], userPage: { cursor: null } } },
+    result: {
+      data: { users: [{ name: "ALICE", loud_name: "ALICE!" }], userPage: { cursor: null } },
+    },
     selections: {
-      users: { args: { filter: { name: "Alice" } }, fields: ["name"] },
+      users: { args: { filter: { name: "Alice" } }, fields: ["name", "loud_name"] },
       nodes: { args: { limit: 3 }, fields: [] },
     },
   })

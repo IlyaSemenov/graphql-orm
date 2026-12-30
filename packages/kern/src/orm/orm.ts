@@ -51,12 +51,6 @@ function selectRelation(
 ): AnySelectQuery {
   requireRelation(query, relation)
   const parentPlan = getCurrentPlan()
-  // The query would replace the first selection, and give its rows under every alias of the field.
-  if (parentPlan.hasRelation(as)) {
-    throw new Error(
-      `Selecting ${as} of table ${getTableName(query)} several times with different arguments is not supported.`,
-    )
-  }
   return query.select((refs: QueryRefs) => {
     const { result, plan } = collectPlan(() => modify(refs[relation]))
     parentPlan.setRelation(as, plan)

@@ -142,6 +142,8 @@ const graph = r.graph({
 
 `tree.args` holds the arguments of the relation field.
 
+A client can select the relation under several aliases with different arguments, and each alias gets its own rows.
+
 To resolve one of many related rows, such as the latest post, take it in `modify`; add `nullable` when the row may be missing:
 
 ```ts
@@ -152,11 +154,6 @@ latest_post: r.relation({
 ```
 
 When `modify` of a type or of its relation filters a required relation, such as `author` above, the relation gives `null` for a row that does not match, so declare its GraphQL field nullable.
-
-::: warning Currently broken
-A query that selects a relation several times with different arguments fails, such as `user(id: 1) { a: posts(newest_first: true) { id } b: posts(newest_first: false) { id } }`.
-Until it works, repeat the root field instead: `a: user(id: 1) { posts(newest_first: true) { id } } b: user(id: 1) { posts(newest_first: false) { id } }`.
-:::
 
 ## Post-process the related value
 

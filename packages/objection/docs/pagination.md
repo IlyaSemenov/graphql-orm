@@ -130,11 +130,6 @@ A page transform cannot rely on other pages of the same object being ready.
 A paginated relation is correct only under a single parent, such as `user(id: 1) { posts { nodes { id } } }`: under a list of parents, such as `users { posts { nodes { id } } }`, every parent gets the same page.
 :::
 
-::: warning Currently broken
-A query that selects a paginated relation several times with different arguments fails, such as `user(id: 1) { a: posts { nodes { id } } b: posts(cursor: $cursor) { nodes { id } } }`.
-Until it works, repeat the root field instead: `a: user(id: 1) { posts { nodes { id } } } b: user(id: 1) { posts(cursor: $cursor) { nodes { id } } }`.
-:::
-
 ## Filter a page
 
 To let clients [filter](./filters) a page, add a `filter` argument to the paginated field.

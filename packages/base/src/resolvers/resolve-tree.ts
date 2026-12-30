@@ -1,4 +1,4 @@
-import type { GraphQLSchema } from "graphql"
+import type { FieldNode, GraphQLSchema } from "graphql"
 import { getNamedType, isInterfaceType, isObjectType, isRequiredArgument, Kind } from "graphql"
 // GraphQL.js 16.0 exports this helper only from its execution module.
 import { getArgumentValues } from "graphql/execution/values.js"
@@ -10,6 +10,8 @@ export interface ResolveTree {
   name: string
   alias: string
   args: Record<string, Record<string, any> | string | number | boolean | undefined | null>
+  /** The GraphQL nodes that select the field; the graph sets them when it parses a query. */
+  fieldNodes?: FieldNode[]
   /**
    * Child fields by type and response name.
    * Selections under different aliases can use the same response name for different child fields.
@@ -47,8 +49,8 @@ function isSameField(selection1: ResolveTree, selection2: ResolveTree): boolean 
   return selection1.name === selection2.name && isSameValue(selection1.args, selection2.args)
 }
 
-/** Merges the child fields of two selections of the same field. */
-function mergeSelections(selection1: ResolveTree, selection2: ResolveTree): ResolveTree {
+/** Merges the child fields of two selections of the same field, with the arguments of the first one. */
+export function mergeSelections(selection1: ResolveTree, selection2: ResolveTree): ResolveTree {
   const types = new Map(
     Object.entries(selection1.fieldsByTypeName).map(([type, fields]) => [
       type,
@@ -72,6 +74,7 @@ function mergeSelections(selection1: ResolveTree, selection2: ResolveTree): Reso
   }
   return {
     ...selection1,
+    fieldNodes: [...(selection1.fieldNodes ?? []), ...(selection2.fieldNodes ?? [])],
     fieldsByTypeName: Object.fromEntries(
       Array.from(types, ([type, fields]) => [type, Object.fromEntries(fields)]),
     ),

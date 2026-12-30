@@ -75,6 +75,25 @@ const resolvers = {
 `path` lists the GraphQL fields from the root field down to the object to resolve.
 When the client does not select `user`, `graph.resolve` runs no query and returns `undefined`.
 
+## Add your own resolver to a loaded field
+
+In a GraphQL resolver of your own, read the value that the graph has loaded with `defaultFieldResolver` of GraphQL.js:
+
+```ts
+import { defaultFieldResolver } from "graphql"
+
+const resolvers = {
+  User: {
+    posts: async (user, args, context, info) => {
+      const posts = await defaultFieldResolver(user, args, context, info)
+      return posts.slice(0, 3)
+    },
+  },
+}
+```
+
+Do not read `user.posts` itself: it is not a list when the client selects the field several times with different arguments.
+
 ## Register the types
 
 Register in `r.graph` every GraphQL type whose objects your models load: the types of root queries, of relations, and of page `nodes`.

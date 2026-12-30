@@ -41,27 +41,53 @@ export function parseFieldOptions<
   return { ...options, tableField: tableField || modelField }
 }
 
+/** The loading and transformation steps of a built-in field resolver. */
+export interface FieldResolverParts<Orm extends OrmTypes, Context> {
+  kind: "field" | "relation" | "page"
+  /** Selects the value under the name `as`, which can differ from the GraphQL field only for relations and pages. */
+  load(query: Orm["Query"], context: FieldResolveContext<Orm, Context>, as: string): Orm["Query"]
+  transform?: FieldResolverOptions<Orm, Context>["transform"]
+}
+
+// A registered symbol, so that the CommonJS and ES module builds of a package recognize the resolvers of each other.
+const partsKey = Symbol.for("graphql-orm.fieldResolverParts")
+
+/** Creates a resolver that loads the value of the field and then transforms it. */
+export function createFieldResolver<Orm extends OrmTypes, Context>(
+  parts: FieldResolverParts<Orm, Context>,
+): FieldResolver<Orm, Context> {
+  const resolver: FieldResolver<Orm, Context> = (query, context) => {
+    query = parts.load(query, context, context.field)
+    return transformField(query, context, parts.transform)
+  }
+  return Object.defineProperty(resolver, partsKey, { value: parts })
+}
+
+/** The parts of a resolver from `createFieldResolver`, or undefined for any other function, including one that wraps such a resolver. */
+export function getFieldResolverParts<Orm extends OrmTypes, Context>(
+  resolver: FieldResolver<Orm, Context>,
+): FieldResolverParts<Orm, Context> | undefined {
+  return (resolver as { [partsKey]?: FieldResolverParts<Orm, Context> })[partsKey]
+}
+
 export function defineFieldResolver<Orm extends OrmTypes, Context>(
   options: FieldResolverOptions<Orm, Context> = {},
 ): FieldResolver<Orm, Context> {
   const { tableField, modify, transform } = parseFieldOptions(options)
 
-  return function resolve(query, context) {
-    const { field } = context
-    if (modify) {
-      query = modify(query, context)
-    } else {
-      query = context.graph.orm.selectField(query, {
-        field: tableField || field,
-        as: field,
-      })
-    }
-    return transformField(query, context, transform)
-  }
+  return createFieldResolver({
+    kind: "field",
+    load(query, context, as) {
+      return modify
+        ? modify(query, context)
+        : context.graph.orm.selectField(query, { field: tableField || context.field, as })
+    },
+    transform,
+  })
 }
 
 /** Replaces the loaded value of the field with the result of the `transform` option, if there is one. */
-export function transformField<Orm extends OrmTypes, Context>(
+function transformField<Orm extends OrmTypes, Context>(
   query: Orm["Query"],
   context: FieldResolveContext<Orm, Context>,
   transform: FieldResolverOptions<Orm, Context>["transform"],

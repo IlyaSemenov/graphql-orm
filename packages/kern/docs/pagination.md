@@ -122,11 +122,6 @@ posts_page: r.page(r.cursor({ fields: ["-id"], take: 10 }), { tableField: "posts
 [`transform`](./relations#post-process-the-related-value) of `r.page` receives the result of the paginator, which is an object with `nodes` and `cursor` for `r.cursor`.
 Removing nodes there leaves the page shorter and its `cursor` unchanged; to restrict the rows before they are split into pages, use `modify`.
 
-::: warning Currently broken
-A query that selects a paginated relation several times with different arguments fails, such as `user(id: 1) { a: posts { nodes { id } } b: posts(cursor: $cursor) { nodes { id } } }`.
-Until it works, repeat the root field instead: `a: user(id: 1) { posts { nodes { id } } } b: user(id: 1) { posts(cursor: $cursor) { nodes { id } } }`.
-:::
-
 ## Filter a page
 
 To let clients [filter](./filters) a page, add a `filter` argument to the paginated field.

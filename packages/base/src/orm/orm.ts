@@ -10,7 +10,7 @@ export interface SortOrder {
   // TODO: add nulls first/last
 }
 
-/** A relation selected under a GraphQL field name, together with the query that loads its value. */
+/** A relation selected under the name `as`, such as that of the GraphQL field, together with the query that loads its value. */
 export interface SelectRelationOptions<Query, Result> {
   relation: string
   as: string
@@ -54,7 +54,7 @@ export interface OrmAdapter<Orm extends OrmTypes> {
     opts: SelectRelationOptions<Orm["Query"], Orm["Query"]>,
   ): Orm["Query"]
 
-  /** Load a related page into the requested field on the parent. */
+  /** Load a related page into the property `as` of the parent. */
   selectPaginatedRelation(
     query: Orm["Query"],
     opts: SelectRelationOptions<Orm["Query"], Orm["QueryTransform"]>,

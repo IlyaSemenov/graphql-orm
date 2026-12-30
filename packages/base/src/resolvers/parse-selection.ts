@@ -54,12 +54,13 @@ export function parseSelection(info: GraphQLResolveInfo): ResolveTree {
         if (!definition) continue
         const name = node.name.value
         const alias = node.alias?.value ?? name
-        const tree = getOrCreateEntry(fields, alias, () => ({
+        const tree = getOrCreateEntry<ResolveTree>(fields, alias, () => ({
           name,
           alias,
           args: getArgumentValues(definition, node, info.variableValues) as ResolveTree["args"],
           fieldsByTypeName: {},
         }))
+        tree.fieldNodes = [...(tree.fieldNodes ?? []), node]
         const type = getNamedType(definition.type)
         if (isCompositeType(type)) {
           // Even an empty selection identifies the row type whose modifiers must run.

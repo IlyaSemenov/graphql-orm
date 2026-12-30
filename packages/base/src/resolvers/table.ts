@@ -5,10 +5,10 @@ import { getOwnValue } from "../utils/get-own-value"
 import { runAfterQuery } from "../utils/run-after"
 
 import type { FieldResolver } from "./field"
-import { defineFieldResolver } from "./field"
+import { defineFieldResolver, getFieldResolverParts } from "./field"
 import type { GraphResolveContext, GraphResolver } from "./graph"
-import { isPageResolver } from "./page"
 import { defineRelationResolver } from "./relation"
+import { findRepeatedFields, loadRepeatedRelations, resolveSelection } from "./repeated-fields"
 import { getSelectedFields } from "./resolve-tree"
 
 /** Options for resolving a GraphQL type from a table. */
@@ -120,21 +120,27 @@ export class TableResolver<Orm extends OrmTypes, Context> {
 
     const selectedFields = getSelectedFields(tree).map(subtree => {
       const field = subtree.name
-      const r: FieldResolver<Orm, Context> | undefined =
+      const resolver: FieldResolver<Orm, Context> | undefined =
         getOwnValue(this.tableFieldResolvers, field) ||
         (allowAllFields ? this._getDefaultFieldResolver(field) : undefined)
-      if (!r) {
+      if (!resolver) {
         throw new Error(`No field resolver defined for field ${type}.${field}.`)
       }
-      return { field, subtree, resolver: r }
+      return { field, subtree, resolver, parts: getFieldResolverParts(resolver) }
     })
-    // Objection restores paginated relations in query hooks.
-    // Register these hooks before field transforms so they can read the pages.
+    const repeatedFields = findRepeatedFields(selectedFields)
+    // Before all transforms, so that accessing a property of a repeated relation in them, such as `posts.length`, fails whatever the order of the fields.
+    query = loadRepeatedRelations(query, context, Array.from(repeatedFields.values()))
+    // Objection restores paginated relations in query hooks, which run in the order of their registration.
+    // Resolve pages first, so that the transforms of the other fields can read pages with a single selection.
     selectedFields.sort(
-      (a, b) => Number(isPageResolver(b.resolver)) - Number(isPageResolver(a.resolver)),
+      (a, b) => Number(b.parts?.kind === "page") - Number(a.parts?.kind === "page"),
     )
     for (const { field, subtree, resolver } of selectedFields) {
-      query = resolver(query, { ...context, tree: subtree, field })
+      const repeatedField = repeatedFields.get(field)
+      query = repeatedField
+        ? resolveSelection(query, context, repeatedField, subtree)
+        : resolver(query, { ...context, tree: subtree, field })
     }
 
     const allowAllFilters = this.options.allowAllFilters ?? graph.options.allowAllFilters

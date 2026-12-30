@@ -8,13 +8,14 @@ const result = await runWithUsers(["Alice", "Bob"], () =>
     schema: buildSchema(`
       scalar Filter
       type Query { users(filter: Filter): [User!]!, userPage: UserPage! }
-      type User { id: Int!, name: String! }
+      type User { id: Int!, name(suffix: String): String! }
       type UserPage { nodes(limit: Int = 3): [User!]!, cursor: String }
     `),
     // Exercises the version-sensitive coercion of GraphQL.js: variables in arguments and directives, and the default arguments of omitted `nodes`.
+    // Also reads a field with different arguments, whose values the default resolver of GraphQL.js gets from a function.
     source: `
       query ($filter: Filter, $withoutId: Boolean!) {
-        users(filter: $filter) { id @skip(if: $withoutId), name }
+        users(filter: $filter) { id @skip(if: $withoutId), name, loud_name: name(suffix: "!") }
         userPage { cursor }
       }
     `,

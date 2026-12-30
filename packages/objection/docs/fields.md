@@ -102,6 +102,7 @@ const graph = r.graph({
 ```
 
 `transform` may return a promise.
+Return a new value instead of changing the loaded one.
 `instance` contains the other selected columns and relations.
 When you assign `r.page` directly to a field, its [page](./pagination) is available even if the client selects it after the transformed field.
 The `context` property of the third argument holds the GraphQL context.

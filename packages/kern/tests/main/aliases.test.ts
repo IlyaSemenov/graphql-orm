@@ -11,8 +11,8 @@ const typeDefs = `
     id: Int!
     name: String!
     loud_name: String!
-    posts(newest_first: Boolean): [Post!]!
-    posts_page(take: Int): PostPage!
+    posts: [Post!]!
+    posts_page: PostPage!
   }
 
   type Post {
@@ -37,9 +37,7 @@ const graph = r.graph({
       id: true,
       name: true,
       loud_name: r.field({ tableField: "name", transform: name => `${name}!` }),
-      posts: r.relation({
-        modify: (query, { tree }) => query.orderBy({ id: tree.args.newest_first ? "desc" : "asc" }),
-      }),
+      posts: r.relation({ modify: query => query.orderBy("id") }),
       posts_page: r.page(r.cursor({ fields: ["id"], take: 2 }), { tableField: "posts" }),
     },
   }),
@@ -98,13 +96,4 @@ describe("selections with the same arguments", () => {
       },
     })
   })
-})
-
-test.each([
-  ["posts", "a: posts { id } b: posts(newest_first: true) { id }"],
-  ["posts_page", "a: posts_page { cursor } b: posts_page(take: 1) { cursor }"],
-])("rejects selections of %s with different arguments", async (field, selection) => {
-  await expect(client.request(`{ user(id: 1) { ${selection} } }`)).rejects.toThrow(
-    `Selecting ${field} of table user several times with different arguments is not supported.`,
-  )
 })

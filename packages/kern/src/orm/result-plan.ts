@@ -19,10 +19,6 @@ export class ResultPlan {
     this.relations.set(field, plan)
   }
 
-  hasRelation(field: string): boolean {
-    return this.relations.has(field)
-  }
-
   /** Runs the callbacks on the related objects first, and then concurrently on the objects themselves. */
   async run(value: unknown): Promise<void> {
     if (this.isEmpty()) {
