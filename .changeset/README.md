@@ -10,6 +10,7 @@ See the [Changesets documentation](https://github.com/changesets/changesets) for
 - List every affected public package in the frontmatter, and only public packages.
   The public packages bundle the private ones: a change to `graphql-orm` in `packages/base` affects all public packages, and a change to `objection-pagination` affects `objection-graphql-resolver`.
 - Choose the SemVer bump from the public contract of each listed package: `patch` for backward-compatible fixes, `minor` for backward-compatible functionality, and `major` for breaking changes.
+  For a package of version 0.x, choose `minor` for breaking changes too: `major` would release 1.0.0.
 - Create `.changeset/<unique-name>.md` with this format:
 
 ```markdown
