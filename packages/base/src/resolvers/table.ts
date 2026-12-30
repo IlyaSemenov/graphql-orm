@@ -1,5 +1,5 @@
 import type { FilterModifier, FilterValue } from "../filter"
-import { filterQuery } from "../filter"
+import { applyFilter } from "../filter"
 import type { OrmAdapter, OrmTypes } from "../orm/orm"
 import { getOwnValue } from "../utils/get-own-value"
 import { runAfterQuery } from "../utils/run-after"
@@ -15,11 +15,20 @@ import { getSelectedFields } from "./resolve-tree"
 export interface TableResolverOptions<Orm extends OrmTypes, Context> {
   /** allow to resolve all table fields without explicitly listing them */
   allowAllFields?: boolean
-  /** allow to filter all table fields without explicitly listing them */
+  /** enable filters wherever the graph loads the type */
   allowAllFilters?: boolean
+  /**
+   * Accept in filters only the `fields` that return a column unchanged, `modifiers`, and `extraFilterColumns`.
+   * Filters still accept every column if the type resolves all fields: without `fields` or with `allowAllFields`.
+   * It does not enable filters.
+   */
+  restrictFilters?: boolean
+  /** Names of columns that restricted filters accept too, such as of a column that no field exposes or that a field exposes under another name. */
+  extraFilterColumns?: readonly string[]
   fields?: Record<string, SimpleFieldResolver<Orm, Context>>
   modifiers?: Record<string, TableFilterModifier<Orm, Context>>
   modify?: TableResolveModifier<Orm, Context>
+  /** Post-process a loaded object. Filters still match the values that it hides. */
   transform?(instance: any, context: TableResolveContext<Orm, Context>): void | PromiseLike<void>
 }
 
@@ -57,6 +66,8 @@ export class TableResolver<Orm extends OrmTypes, Context> {
   readonly modifiers?: Record<string, TableFilterModifier<Orm, Context>>
 
   readonly tableFieldResolvers?: Record<string, FieldResolver<Orm, Context>>
+  /** The columns of `fields` and `extraFilterColumns` by the names that clients use for them under `restrictFilters`. */
+  readonly filterSources = new Map<string, string>()
 
   constructor(
     readonly orm: OrmAdapter<Orm>,
@@ -86,8 +97,16 @@ export class TableResolver<Orm extends OrmTypes, Context> {
           throw new Error(`Field resolver must be a function, string, or true; found ${typeof r0}.`)
         }
         resolvers[field] = r
+        const column = getFieldResolverParts(r)?.getFilterColumn?.(field)
+        if (column !== undefined) {
+          this.filterSources.set(field, column)
+        }
         return resolvers
       }, {})
+    }
+    // An extra column replaces a renamed field with its name; see contributing/decisions/resolving/filter-keys.md.
+    for (const column of options.extraFilterColumns ?? []) {
+      this.filterSources.set(column, column)
     }
   }
 
@@ -145,12 +164,20 @@ export class TableResolver<Orm extends OrmTypes, Context> {
 
     const allowAllFilters = this.options.allowAllFilters ?? graph.options.allowAllFilters
     if (allowAllFilters || filters) {
+      // See contributing/decisions/resolving/filter-keys.md.
+      const restrictFilters = this.options.restrictFilters ?? graph.options.restrictFilters
       for (const filter of [tree.pageFilter, tree.args.filter]) {
-        query = filterQuery<Orm, TableResolveContext<Orm, Context>>(
+        query = applyFilter<Orm, TableResolveContext<Orm, Context>>(
           graph.orm,
           query,
           filter as FilterValue,
-          { modifiers: this.modifiers, context },
+          {
+            modifiers: this.modifiers,
+            context,
+            sources: restrictFilters ? this.filterSources : undefined,
+            allowAllColumns: !restrictFilters || allowAllFields,
+            type,
+          },
         )
       }
     }

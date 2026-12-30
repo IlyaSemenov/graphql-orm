@@ -106,7 +106,11 @@ export const orm: OrmAdapter<OrchidOrmTypes> = {
 
   // Find
 
-  where(query, field, op, value) {
+  where(query, { field, name, op, value }) {
+    // The source of a field can have the name of the table, such as `post.text`, unlike a name from a client.
+    if (name !== undefined && field.startsWith(`${query.table}.`)) {
+      field = field.slice(`${query.table}.`.length)
+    }
     // Orchid inserts parts of its special keys, and unknown column names in some versions, into SQL unescaped.
     const column = getColumn(query, field)
     if (!column) {
@@ -117,7 +121,7 @@ export const orm: OrmAdapter<OrchidOrmTypes> = {
     }
     const operatorName = findOperatorName(column, op)
     if (!operatorName) {
-      throw new Error(`Invalid filter: unknown operator ${op} for column ${field}.`)
+      throw new Error(`Invalid filter: unknown operator ${op} for column ${name ?? field}.`)
     }
     return query.where({ [field]: { [operatorName]: value } })
   },

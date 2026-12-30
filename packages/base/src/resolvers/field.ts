@@ -47,6 +47,11 @@ export interface FieldResolverParts<Orm extends OrmTypes, Context> {
   /** Selects the value under the name `as`, which can differ from the GraphQL field only for relations and pages. */
   load(query: Orm["Query"], context: FieldResolveContext<Orm, Context>, as: string): Orm["Query"]
   transform?: FieldResolverOptions<Orm, Context>["transform"]
+  /**
+   * Returns the column that clients can filter by under the name of the GraphQL field.
+   * Define it only for a field that returns the values of a column unchanged: a filter would reveal those that `transform` hides.
+   */
+  getFilterColumn?(field: string): string
 }
 
 // A registered symbol, so that the CommonJS and ES module builds of a package recognize the resolvers of each other.
@@ -83,6 +88,7 @@ export function defineFieldResolver<Orm extends OrmTypes, Context>(
         : context.graph.orm.selectField(query, { field: tableField || context.field, as })
     },
     transform,
+    getFilterColumn: modify || transform ? undefined : field => tableField || field,
   })
 }
 

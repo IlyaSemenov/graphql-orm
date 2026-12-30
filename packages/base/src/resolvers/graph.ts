@@ -11,7 +11,7 @@ import type { TableResolver, TableResolverOptions } from "./table"
 
 export type GraphResolverOptions<Orm extends OrmTypes, Context> = Pick<
   TableResolverOptions<Orm, Context>,
-  "allowAllFields" | "allowAllFilters"
+  "allowAllFields" | "allowAllFilters" | "restrictFilters"
 >
 
 /** Options for resolving a GraphQL request with a graph. */

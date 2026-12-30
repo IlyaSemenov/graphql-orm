@@ -92,6 +92,15 @@ test("fields name columns and relations of the table", () => {
   r.table(db.post, { fields: { body: undefined } })
 })
 
+test("extraFilterColumns accepts only column names", () => {
+  r.table(db.post, { fields: { id: true }, extraFilterColumns: ["authorId"] })
+  // @ts-expect-error the table has no such column
+  r.table(db.post, { extraFilterColumns: ["author_id"] })
+  // @ts-expect-error a relation is not a column
+  r.table(db.post, { extraFilterColumns: ["author"] })
+  r.table<Context>(db.post, { extraFilterColumns: ["authorId"] })
+})
+
 test("an explicit context types the callbacks, and the fields take any names", () => {
   r.table<Context>(db.post, {
     fields: {

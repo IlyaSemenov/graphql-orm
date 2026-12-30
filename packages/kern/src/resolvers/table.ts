@@ -5,15 +5,16 @@ import type { AnySelectQuery, RelationNameOf } from "kern-orm"
 import type { KernOrmTypes } from "../orm/orm"
 import { orm } from "../orm/orm"
 
+/** Names of the columns of a table. */
+type ColumnName<Q extends AnySelectQuery> = keyof Q["table"]["columns"] & string
+
 /** Names of the columns and the relations that a field can resolve from. */
-export type TableField<Q extends AnySelectQuery> =
-  | (keyof Q["table"]["columns"] & string)
-  | RelationNameOf<Q>
+export type TableField<Q extends AnySelectQuery> = ColumnName<Q> | RelationNameOf<Q>
 
 /** Options of a table resolver, whose callbacks receive a query with the columns and the relations of the table. */
 export interface KernTableResolverOptions<Q extends AnySelectQuery, Context> extends Omit<
   TableResolverOptions<KernOrmTypes, Context>,
-  "fields" | "modifiers" | "modify"
+  "extraFilterColumns" | "fields" | "modifiers" | "modify"
 > {
   /** How to resolve each GraphQL field: `true` for the column or relation of the same name, its name, or a function that selects the field. */
   fields?: Record<
@@ -27,6 +28,8 @@ export interface KernTableResolverOptions<Q extends AnySelectQuery, Context> ext
     string,
     (query: Q, value: any, context: TableResolveContext<KernOrmTypes, Context>) => AnySelectQuery
   >
+  /** Names of columns that restricted filters accept too, such as of a column that no field exposes or that a field exposes under another name. */
+  extraFilterColumns?: readonly ColumnName<Q>[]
   /** Changes every query of the type, such as to restrict its rows. */
   modify?: (query: Q, context: TableResolveContext<KernOrmTypes, Context>) => AnySelectQuery
 }

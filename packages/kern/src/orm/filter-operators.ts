@@ -23,6 +23,7 @@ const operatorNames = [
 
 /**
  * Creates the condition of a filter such as `name__startsWith` on a column.
+ * `field` is the name that the client uses for the column.
  * The letter case of `op` does not matter.
  * It throws for an operator that filters do not have or that the type of the column does not support.
  */

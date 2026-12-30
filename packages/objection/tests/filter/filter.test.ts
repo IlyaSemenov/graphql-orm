@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 
 import type { QueryBuilder } from "objection"
 import { Model, ref } from "objection"
-import type { FilterModifiers, FilterValue } from "objection-graphql-resolver"
+import type { FilterModifiers, FilterQueryOptions, FilterValue } from "objection-graphql-resolver"
 import { filterQuery } from "objection-graphql-resolver"
 
 import { setupDb } from "../setup"
@@ -244,6 +244,25 @@ test("filter by a column named constructor", () => {
       .toKnexQuery()
       .toSQL().sql,
   ).toBe("select `post`.* from `post` where `constructor` = ?")
+})
+
+test("filter by the listed fields and modifiers only", async () => {
+  const options: FilterQueryOptions = {
+    fields: { id: true, body: "text" },
+    modifiers: { author: (query, id: number) => query.where({ author_id: id }) },
+  }
+  const getIds = async (filter: FilterValue) => {
+    const posts = await filterQuery(PostModel.query().select("id"), filter, options)
+    return posts.map(({ id }) => id)
+  }
+  expect(await getIds({ id__gt: 3, body__like: "%news%" })).toEqual([4])
+  expect(await getIds({ body__like: "%news%", author: 1 })).toEqual([4])
+  expect(await getIds({ body__like: "%news%", author: 2 })).toEqual([3])
+  for (const key of ["text", "author_id__in", "missing", "constructor"]) {
+    expect(() => filterQuery(PostModel.query(), { [key]: 1 }, options)).toThrow(
+      `Invalid filter: unknown key "${key}".`,
+    )
+  }
 })
 
 test("no filter", async () => {

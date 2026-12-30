@@ -96,6 +96,53 @@ The letter case of an operator does not matter: `column__notin` is the same as `
 The conditions of a filter combine with `AND`.
 For `OR` conditions or conditions on columns of related tables, add a [named filter](#named-filters).
 
+## Restrict the accepted keys
+
+By default, a filter can reference every column of the table, even if the type does not expose it, and clients can infer hidden values by observing which rows match.
+To let clients filter only by the [fields](./fields#choose-the-exposed-fields) of the type, set `restrictFilters: true` on the graph:
+
+```ts
+const graph = r.graph(
+  {
+    User: r.table(db.user),
+    Post: r.table(db.post, {
+      fields: {
+        id: true,
+        body: "text",
+      },
+    }),
+  },
+  { restrictFilters: true },
+)
+```
+
+The filters of `Post` accept only `id`, `body`, and [named filters](#named-filters).
+A renamed field is available by its GraphQL name: `body__in`, not `text__in`.
+To choose the behavior for one type, set `restrictFilters` on the type.
+
+Restricted filters exclude the following fields:
+
+- fields computed by a function or by `modify` of `r.field`;
+- fields with `transform`, since a filter would reveal the values that `transform` [masks](./access-control#mask-values-per-viewer);
+- relations.
+
+To let clients filter by such a field, add a named filter with its name.
+
+To let clients filter by a column that `fields` does not expose, or by the original values of a column whose field has `transform`, add the column to `extraFilterColumns`:
+
+```ts
+r.table(db.post, {
+  restrictFilters: true,
+  fields: { id: true, body: "text" },
+  extraFilterColumns: ["author_id"],
+})
+```
+
+The keys depend on the options of the type rather than on the GraphQL schema: list in `fields` only what clients may read.
+A type without `fields`, or with `allowAllFields: true`, resolves every column, so its restricted filters accept every column too, along with the GraphQL names of renamed fields.
+`allowAllFields` of the type takes precedence over that of the graph.
+When a renamed field has the name of another column, the key refers to the field, unless `extraFilterColumns` lists the column.
+
 ## Named filters
 
 To let clients filter by a condition of your own, such as a search, pass `modifiers` to the type:
@@ -142,4 +189,12 @@ const resolvers = {
 ```
 
 To apply named filters, pass them as `modifiers` in the third argument of `filterQuery`, along with `context` for them.
-It does not apply `modify` of the type, so add the same restriction of rows to the query yourself.
+
+By default, `filterQuery` accepts every column of the table, regardless of the `restrictFilters` setting of the graph.
+To restrict the accepted keys, pass them as `fields`, with `true` for a column of the same name:
+
+```ts
+filterQuery(db.post, filter, { fields: { id: true, body: "text" } })
+```
+
+`filterQuery` does not apply `modify` of the type, so add the same restriction of rows to the query yourself.

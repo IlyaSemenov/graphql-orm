@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 
-import type { FilterModifiers, FilterValue } from "orchid-graphql"
+import type { FilterModifiers, FilterQueryOptions, FilterValue } from "orchid-graphql"
 import { filterQuery } from "orchid-graphql"
 
 import { BaseTable, createDb } from "../setup"
@@ -203,6 +203,25 @@ test("call a modifier from another one through this", async () => {
 test("filter by a column whose modifier is undefined", async () => {
   const modifiers = { author_id: undefined } as unknown as FilterModifiers
   expect(await filterQuery(db.post.count(), { author_id: 2 }, { modifiers })).toBe(3)
+})
+
+test("filter by the listed fields and modifiers only", async () => {
+  const options: FilterQueryOptions = {
+    fields: { id: true, body: "text" },
+    modifiers: { author: (query, id: number) => query.where({ author_id: id }) },
+  }
+  const getIds = async (filter: FilterValue) => {
+    const posts = await filterQuery(db.post.select("id"), filter, options)
+    return posts.map(({ id }) => id)
+  }
+  expect(await getIds({ id__gt: 3, body__contains: "news" })).toEqual([4])
+  expect(await getIds({ body__contains: "news", author: 1 })).toEqual([4])
+  expect(await getIds({ body__contains: "news", author: 2 })).toEqual([3])
+  for (const key of ["text", "author_id__in", "missing", "constructor"]) {
+    expect(() => filterQuery(db.post, { [key]: 1 }, options)).toThrow(
+      `Invalid filter: unknown key "${key}".`,
+    )
+  }
 })
 
 test("no filter", async () => {

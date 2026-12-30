@@ -17,6 +17,18 @@ export interface SelectRelationOptions<Query, Result> {
   modify: (subquery: Query) => Result
 }
 
+/** A condition of a client's filter, such as `name__startsWith: "A"`. */
+// Not an interface: declarations of consumers would have to name it, while the public packages do not export it.
+export type FilterCondition = {
+  /** With `name`, a source from the application, which can be anything that `selectField` accepts; otherwise, a column that the client chooses. */
+  field: string
+  /** The name that the client uses for `field`, such as the GraphQL field; the errors that the adapter throws for `op` and `value` must show it instead of `field`. */
+  name?: string
+  /** The operator in the client's letter case, or `undefined` to match the value. */
+  op: string | undefined
+  value: any
+}
+
 /**
  * The types of a table, a query, and a query transformed into a page for one ORM.
  * Standalone resolver factories use the defaults until a concrete ORM is known.
@@ -64,10 +76,9 @@ export interface OrmAdapter<Orm extends OrmTypes> {
 
   /**
    * Add a condition of a client's filter.
-   * The client chooses `field` and `op`, so the adapter must not let them add anything but a condition on a column.
-   * `op` keeps the client's letter case; the adapter must accept the ORM's operators in any case.
+   * The adapter must not let a client add anything but a condition on a column, and must accept the ORM's operators in any letter case.
    */
-  where(query: Orm["Query"], field: string, op: string | undefined, value: any): Orm["Query"]
+  where(query: Orm["Query"], condition: FilterCondition): Orm["Query"]
 
   /**
    * Throw an error if the ORM would run a value of a client's filter as a query.

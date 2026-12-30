@@ -61,7 +61,33 @@ const graph = r.graph<Context>({
 This check uses only the viewer's context.
 If a check also needs a column of the row, select that column explicitly.
 
+A [filter](./filters) by the column would reveal the original value, so [limit filters](#limit-filters) too.
+
 ## Limit filters
 
-A [filter](./filters) can reference any column of the type, including one missing from `fields`, so a client can learn a hidden value from which rows match.
-Enable filters only on types whose columns are all public, or check the keys of the filter before resolving the query.
+Clients can infer hidden values by observing which rows match a [filter](./filters).
+If the type has columns that are not public, list the exposed fields in `fields`, and set `restrictFilters: true` so that filters accept only them:
+
+```ts
+const graph = r.graph<Context>(
+  {
+    User: r.model(UserModel, {
+      fields: { id: true, name: true, posts: true },
+    }),
+    Post: r.model(PostModel),
+  },
+  { restrictFilters: true },
+)
+```
+
+If the graph has `allowAllFields: true`, also set `allowAllFields: false` on the type.
+
+Unless you allow them with `extraFilterColumns` or named filters, a restricted filter rejects the columns missing from `fields` and the fields with `transform`.
+A restricted filter still accepts every column of a type without `fields` or with `allowAllFields: true`, such as `Post` above, including the columns that the GraphQL type does not declare: enable filters on such types only when all their columns are public.
+If a query joins other tables, these filters can also reference their columns.
+
+See [Restrict the accepted keys](./filters#restrict-the-accepted-keys) for the keys that remain available and how to allow others.
+[`filterQuery`](./filters#reuse-a-filter-outside-graphql) needs a restriction of its own.
+
+A filter with an invalid value can fail in the database, and the message of this error contains the SQL query with the names of tables and columns.
+Hide such errors from clients in the error handling of your GraphQL server.

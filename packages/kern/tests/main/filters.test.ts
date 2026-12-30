@@ -196,6 +196,22 @@ describe("filterQuery", () => {
     expect(await getIds(filter)).toEqual([1, 3, 5])
   })
 
+  test("accepts only the listed fields and modifiers with the fields option", async () => {
+    const options: r.FilterQueryOptions = {
+      fields: { id: true, body: "text" },
+      modifiers: { author: (query, id: number) => query.where({ authorId: id }) },
+    }
+    const getIds = (filter: FilterValue) => r.filterQuery(db.post, filter, options).pluck("id")
+    expect(await getIds({ id__gt: 3, body__endsWith: "2" })).toEqual([4])
+    expect(await getIds({ body__endsWith: "2", author: 1 })).toEqual([3])
+    expect(await getIds({ body__endsWith: "2", author: 2 })).toEqual([4])
+    for (const key of ["text", "rating__in", "missing", "constructor"]) {
+      expect(() => r.filterQuery(db.post, { [key]: 1 }, options)).toThrow(
+        `Invalid filter: unknown key "${key}".`,
+      )
+    }
+  })
+
   test("calls modifiers with the context", async () => {
     const modifiers: FilterModifiers<{ userId: number }> = {
       mine: (query, _value, { userId }) => query.where({ authorId: userId }),

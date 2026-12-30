@@ -12,7 +12,7 @@ import { orm } from "./orm/orm"
 
 export type { FilterValue }
 
-/** Options of `filterQuery`: the named filters in `modifiers`, and the `context` that they receive. */
+/** Options of `filterQuery`: the named filters in `modifiers`, the `context` that they receive, and the accepted columns in `fields`. */
 export type FilterQueryOptions<Context = undefined> = _FilterQueryOptions<KernOrmTypes, Context>
 
 /**
@@ -23,7 +23,7 @@ export type FilterModifier<Context = undefined> = _FilterModifier<KernOrmTypes, 
 /** Named filters of `filterQuery` by the keys that clients use in a filter. */
 export type FilterModifiers<Context = undefined> = _FilterModifiers<KernOrmTypes, Context>
 
-/** Applies a GraphQL filter to a query, as a graph does for the `filter` argument. */
+/** Applies a GraphQL filter to a query; it accepts every column of the table unless `fields` of the options lists the accepted ones. */
 export function filterQuery<Q extends AnySelectQuery, Context = undefined>(
   query: Q,
   filter: FilterValue,

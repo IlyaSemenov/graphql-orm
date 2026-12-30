@@ -35,6 +35,7 @@ export function defineTableResolver<
   table: T,
   options: TableResolverOptions<OrchidOrmTypes, Context> & {
     fields?: Fields
+    extraFilterColumns?: readonly (keyof T["shape"] & string)[]
     // The named record infers keys from each branch, and the dictionary accepts branches that omit some keys.
     modifiers?:
       | Record<ModifierName, TableFilterModifier<OrchidOrmTypes, Context>>

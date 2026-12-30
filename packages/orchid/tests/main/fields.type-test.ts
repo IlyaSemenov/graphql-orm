@@ -125,6 +125,15 @@ test("field mappings cannot introduce source names", () => {
   })
 })
 
+test("extraFilterColumns accepts only column names", () => {
+  r.table(db.post, { fields: { id: true }, extraFilterColumns: ["text"] })
+  // @ts-expect-error the table has no txet column
+  r.table(db.post, { extraFilterColumns: ["txet"] })
+  // @ts-expect-error a relation is not a column
+  r.table(db.post, { extraFilterColumns: ["parent"] })
+  r.table<{ userId: number }>(db.post, { extraFilterColumns: ["text"] })
+})
+
 test("an explicitly supplied context still types resolver callbacks", () => {
   r.table<{ userId: number }>(db.post, {
     fields: {

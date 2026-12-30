@@ -105,11 +105,11 @@ export const orm: OrmAdapter<KernOrmTypes> = {
   // Find
 
   // The adapter needs no `assertSafeFilterValue`: kern-orm recognizes queries and expressions by symbols and classes, which JSON cannot have.
-  where(query, field, op, value) {
+  where(query, { field, name = field, op, value }) {
     // `where` also takes conditions on relations, which would let clients read the related tables.
     requireColumn(query, field)
     return op
-      ? query.where((refs: QueryRefs) => applyFilterOperator(refs[field], field, op, value))
+      ? query.where((refs: QueryRefs) => applyFilterOperator(refs[field], name, op, value))
       : query.where({ [field]: value })
   },
 
