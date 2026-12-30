@@ -39,7 +39,7 @@ test("callbacks receive a query of the table and the context of the graph", () =
         tags: r.page(r.cursor({ fields: ["id"] }), {
           modify(query, { context, tree }) {
             expectTypeOf(context).toEqualTypeOf<Context>()
-            return query.where({ name: tree.args.name })
+            return query.where({ name: tree.args.name as string })
           },
           transform(page, _post, { context }) {
             expectTypeOf(context).toEqualTypeOf<Context>()

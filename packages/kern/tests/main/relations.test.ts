@@ -50,6 +50,7 @@ const graph = r.graph(
           tableField: "posts",
           modify: query => query.orderBy({ id: "desc" }).take().nullable(),
         }),
+        // @ts-expect-error a column is not a relation
         misnamed: r.relation({ tableField: "name" }),
       },
     }),

@@ -4,6 +4,7 @@
 
 - [Distinct values of repeated fields through the default resolver of GraphQL.js](decisions/resolving/values-of-repeated-fields.md), rather than through a change of the schema.
 - [An error for a page size above an optional maximum](decisions/resolving/page-size-limit.md), rather than a reduced page or a limit by default.
+- [Types of field resolvers from the type that `fields` expects](decisions/resolving/field-resolver-types.md) in `@kern-orm/graphql`, rather than from typed builders that a callback receives.
 - [Opt-in filtering by GraphQL field names](decisions/resolving/filter-keys.md), rather than a restriction by default or by the names of the columns.
 
 ## Testing

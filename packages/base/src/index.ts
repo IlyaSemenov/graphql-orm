@@ -9,7 +9,7 @@ export type {
 } from "./orm/orm"
 export type { PaginateContext, Paginator } from "./paginators/base"
 export { defineCursorPaginator } from "./paginators/cursor"
-export type { FieldResolveContext } from "./resolvers/field"
+export type { FieldResolveContext, FieldResolverOptions } from "./resolvers/field"
 export { defineFieldResolver } from "./resolvers/field"
 export type {
   GraphResolveContext,
@@ -18,6 +18,7 @@ export type {
 } from "./resolvers/graph"
 export { GraphResolver } from "./resolvers/graph"
 export { definePageResolver } from "./resolvers/page"
+export type { RelationResolverOptions } from "./resolvers/relation"
 export { defineRelationResolver } from "./resolvers/relation"
 export type { ResolveTree } from "./resolvers/resolve-tree"
 export type {

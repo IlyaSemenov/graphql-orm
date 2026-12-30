@@ -140,7 +140,7 @@ const graph = r.graph({
 })
 ```
 
-`tree.args` holds the arguments of the relation field.
+`query` has the columns and relations of the related table, and `tree.args` holds the arguments of the relation field.
 
 A client can select the relation under several aliases with different arguments, and each alias gets its own rows.
 
@@ -154,6 +154,31 @@ latest_post: r.relation({
 ```
 
 When `modify` of a type or of its relation filters a required relation, such as `author` above, the relation gives `null` for a row that does not match, so declare its GraphQL field nullable.
+
+To reuse a modification, define a [helper](https://ilyasemenov.github.io/kern-orm/orm/queries/helpers) with `defineHelper` of kern-orm, and apply it with `use`:
+
+```ts
+import { defineHelper } from "kern-orm"
+
+const takeLatest = defineHelper(db.post, (query, count: number) =>
+  query.orderBy({ id: "desc" }).limit(count),
+)
+
+const graph = r.graph({
+  User: r.table(db.user, {
+    fields: {
+      id: true,
+      latest_posts: r.relation({
+        tableField: "posts",
+        modify: query => query.use(takeLatest, 5),
+      }),
+    },
+  }),
+  Post: r.table(db.post),
+})
+```
+
+A plain function with a parameter of the type `typeof db.post` does not accept the query of a relation.
 
 ## Post-process the related value
 

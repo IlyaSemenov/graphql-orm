@@ -45,13 +45,13 @@
         "@types/bun": "^1.5.0",
         "graphql": "^16.15.0",
         "graphql-tag": "^2.12.7",
-        "kern-orm": "^1.1.0",
+        "kern-orm": "^1.3.0",
         "postgres": "^4.1.1",
         "vitepress": "^1.6.4",
       },
       "peerDependencies": {
         "graphql": "^16 || ^17",
-        "kern-orm": "^1.1.0",
+        "kern-orm": "^1.3.0",
       },
     },
     "packages/objection": {
@@ -958,9 +958,9 @@
 
     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
 
-    "kern-db": ["kern-db@1.0.0", "", { "dependencies": { "fehler": "^2.4.0" }, "peerDependencies": { "@types/bun": "^1.4.4", "@types/pg": "^8.0.0", "pg": "^8.23.1", "postgres": "^4.4.0" }, "optionalPeers": ["@types/bun", "@types/pg", "pg", "postgres"] }, "sha512-5oq8V/pBLIK0C+bTI3it6dPS7tyT0uMhtKVivABMIXJ+b1AYEp7F3rwjLQcIApYfb208p5IxALoFBbtxJb3bmA=="],
+    "kern-db": ["kern-db@1.2.0", "", { "dependencies": { "fehler": "^2.4.0" }, "peerDependencies": { "@types/bun": "^1.4.4", "@types/pg": "^8.0.0", "pg": "^8.23.1", "postgres": "^4.4.0" }, "optionalPeers": ["@types/bun", "@types/pg", "pg", "postgres"] }, "sha512-2eEym/HFdprzLFxY0LHvR04n+HpHaIDR/rdPZ4uyW27vaUoXikxLWEFdw3ZfKfSryhZTL6GoGGlwp7jDY1+5SQ=="],
 
-    "kern-orm": ["kern-orm@1.1.0", "", { "dependencies": { "fehler": "^2.4.0", "kern-db": "^1.0.0" } }, "sha512-HOAOmVeYi75Cu+UBtmAVHucTxmFXOw7fevRYKKJGRncLDlPD+RG1rQ/3Va7+qcadwvhcLfBAZe3ygH6p8ono5w=="],
+    "kern-orm": ["kern-orm@1.3.0", "", { "dependencies": { "fehler": "^2.4.0", "kern-db": "^1.2.0" } }, "sha512-NFjTPNJGr0PDpLla7Vy2qJZn4O33uSMafJtTNN8uLYrbptgKQhLdIQFd8Xysh73FRx4G8c293myKOe9tNPh2aw=="],
 
     "keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "^1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
