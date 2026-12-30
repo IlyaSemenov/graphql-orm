@@ -67,29 +67,30 @@ The paginator selects the order columns along with the fields that the client se
 
 ## Let clients choose the page size
 
-`take` of `r.cursor` sets the page size, 10 by default.
-To let clients choose it, add a `take` argument to the list field, such as `posts(cursor: String, take: Int): PostPage!`.
-It replaces `take` of `r.cursor` without an upper limit, so check it in the resolver before resolving:
+To let clients choose the page size, add a `take` argument to the paginated field, such as `posts(cursor: String, take: Int): PostPage!`, and set the largest size that they can request in `maxTake`:
 
 ```ts
 const resolvers = {
   Query: {
-    posts: (_parent, { take }, context, info) => {
-      if (take != null && (take < 1 || take > 100)) {
-        throw new Error("take must be between 1 and 100.")
-      }
-      return graph.resolvePage(PostModel.query(), r.cursor({ fields: ["-id"], take: 10 }), {
-        context,
-        info,
-      })
+    posts: (_parent, _args, context, info) => {
+      return graph.resolvePage(
+        PostModel.query(),
+        r.cursor({ fields: ["-id"], take: 10, maxTake: 100 }),
+        { context, info },
+      )
     },
   },
 }
 ```
 
-::: warning Currently broken
-A query with `take: 0` fails when the list has rows.
+A client that omits `take` gets a page of 10 posts, and a query with `take` above 100 or below 1 fails with an error.
+`take` of `r.cursor` is 10 by default, or `maxTake` if it is smaller.
+
+::: warning
+Without `maxTake`, clients can request any number of rows in one page.
 :::
+
+Set `maxTake` in the same way for a [relation](#paginate-a-relation) whose field has a `take` argument.
 
 ## Paginate a relation
 

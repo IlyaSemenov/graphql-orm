@@ -3,6 +3,7 @@
 ## Resolving
 
 - [Distinct values of repeated fields through the default resolver of GraphQL.js](decisions/resolving/values-of-repeated-fields.md), rather than through a change of the schema.
+- [An error for a page size above an optional maximum](decisions/resolving/page-size-limit.md), rather than a reduced page or a limit by default.
 
 ## Testing
 
