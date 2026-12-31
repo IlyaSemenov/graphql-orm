@@ -1,5 +1,24 @@
 # orchid-graphql
 
+## 2.3.0
+
+### Minor Changes
+
+- b4dd71d: Add the `restrictFilters` option of types and graphs, which limits the keys of client filters.
+  When a type lists `fields` and does not allow all fields, its restricted filters accept only named filters and the GraphQL names of the fields that return a column unchanged.
+  The `extraFilterColumns` option of a type allows other columns, and the `fields` option of `filterQuery` limits the keys that it accepts.
+- f2d062c: Add the `maxTake` option of `r.cursor`, which limits the page size that clients can request with the `take` argument.
+- 564c717: Add `r.withContext<Context>()` to type the GraphQL context once for a graph whose types are defined in several modules.
+
+### Patch Changes
+
+- 5649421: Fix TypeScript 7 accepting in a graph the resolvers of types that require a context the graph does not provide.
+  Fix TypeScript 6 sometimes rejecting calls of separately declared `r.field`, `r.relation`, and `r.page` resolvers from callbacks with a typed context.
+  For resolvers that need different contexts, pass a type that satisfies all of them, as in `r.graph<A & B>`.
+- f2d062c: Fix pages with `take` below 1 returning one row: such a page size is now rejected with "take must be a positive integer."
+- 84a24ea: Fix wrong results or errors when a query selects one relation, page, or field with `transform` under several aliases with different arguments.
+  If you have your own GraphQL resolver for such a relation or page, read the value with `defaultFieldResolver(parent, args, context, info)` from `graphql` instead of `parent.posts`.
+
 ## 2.2.2
 
 ### Patch Changes
