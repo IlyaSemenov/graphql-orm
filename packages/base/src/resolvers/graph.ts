@@ -94,3 +94,13 @@ export class GraphResolver<Orm extends OrmTypes, Context> {
     })
   }
 }
+
+/**
+ * The graph that callbacks of resolvers and paginators receive.
+ * Its methods check the GraphQL context, while its `typeResolvers` omit the context that each of them requires.
+ */
+// See contributing/decisions/resolving/context-binding.md for the reason.
+export type CallbackGraph<Orm extends OrmTypes, Context> = Omit<
+  GraphResolver<Orm, Context>,
+  "typeResolvers"
+> & { readonly typeResolvers: GraphResolver<Orm, any>["typeResolvers"] }

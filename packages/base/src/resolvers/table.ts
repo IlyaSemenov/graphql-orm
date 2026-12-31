@@ -6,7 +6,7 @@ import { runAfterQuery } from "../utils/run-after"
 
 import type { FieldResolver } from "./field"
 import { defineFieldResolver, getFieldResolverParts } from "./field"
-import type { GraphResolveContext, GraphResolver } from "./graph"
+import type { CallbackGraph, GraphResolveContext } from "./graph"
 import { defineRelationResolver } from "./relation"
 import { findRepeatedFields, loadRepeatedRelations, resolveSelection } from "./repeated-fields"
 import { getSelectedFields } from "./resolve-tree"
@@ -48,7 +48,7 @@ export interface TableResolveContext<
   Orm extends OrmTypes,
   Context,
 > extends GraphResolveContext<Context> {
-  graph: GraphResolver<Orm, Context>
+  graph: CallbackGraph<Orm, Context>
   /** GraphQL type */
   type: string
 }
@@ -60,7 +60,8 @@ export type TableFilterModifier<Orm extends OrmTypes, Context> = FilterModifier<
 >
 
 /** Resolves a GraphQL type from a table or a model. */
-export class TableResolver<Orm extends OrmTypes, Context> {
+// `in` declares contravariance, which TypeScript 7 does not infer here: a resolver must accept every context that the graph supplies.
+export class TableResolver<Orm extends OrmTypes, in Context> {
   // Introspection results
   readonly relations: Set<string>
   readonly virtualFields: Set<string>

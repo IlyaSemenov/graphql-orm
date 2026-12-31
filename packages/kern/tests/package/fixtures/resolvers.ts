@@ -2,6 +2,7 @@
 
 import * as r from "@kern-orm/graphql"
 import type { GraphQLResolveInfo } from "graphql"
+import type { AnySelectQuery } from "kern-orm"
 import { bindSchema, createDatabase, declareTable, defineSchema } from "kern-orm"
 import { postgresJsDriver } from "kern-orm/db/postgres-js"
 import * as t from "kern-orm/types"
@@ -29,6 +30,13 @@ export const upperCase = r.field({
   transform: (value: string, _user, { tree }) =>
     `${value.toUpperCase()}${String(tree.args.suffix ?? "")}`,
 })
+
+/** Calls the shared field resolver with a typed context. */
+// Keep this call before the table resolver: earlier type comparisons can hide the error of TypeScript 6 that it checks for.
+export const upperCaseOfUser = (
+  query: AnySelectQuery,
+  context: r.FieldResolveContext<r.KernOrmTypes, { userId: number }>,
+) => upperCase(query, context)
 
 /** Arguments and selected fields received by the row modifier, keyed by field name. */
 export const selections: Record<string, { args: unknown; fields: string[] }> = {}

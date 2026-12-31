@@ -1,12 +1,19 @@
 import { expectTypeOf, test } from "bun:test"
 
 import * as r from "@kern-orm/graphql"
+import type { GraphQLResolveInfo } from "graphql"
 
 import { db } from "../setup"
 
 interface Context {
   userId: number
 }
+
+interface AdminContext extends Context {
+  isAdmin: boolean
+}
+
+declare const info: GraphQLResolveInfo
 
 const { defineTableResolver, createGraphResolver } = r.withContext<Context>()
 
@@ -76,6 +83,32 @@ test("bound and unbound functions work together", () => {
   >()
 })
 
+test("a graph infers the context that satisfies all its tables", () => {
+  const Any = r.table(db.post)
+  const User = defineTableResolver(db.post)
+  const Admin = r.withContext<AdminContext>().defineTableResolver(db.post)
+  expectTypeOf(r.graph({ Any, User })).toEqualTypeOf<r.KernGraphResolver<Context>>()
+  expectTypeOf(r.graph({ User, Any })).toEqualTypeOf<r.KernGraphResolver<Context>>()
+  expectTypeOf(r.graph({ User, Admin })).toEqualTypeOf<r.KernGraphResolver<AdminContext>>()
+  expectTypeOf(r.graph({ Admin, User })).toEqualTypeOf<r.KernGraphResolver<AdminContext>>()
+})
+
+test("a graph accepts tables of different contexts with a type that satisfies both", () => {
+  const Tenant = r.withContext<{ tenant: string }>().defineTableResolver(db.post)
+  r.graph<Context & { tenant: string }>({ User: defineTableResolver(db.post), Tenant })
+})
+
+test("the graph in a callback takes only its context", () => {
+  defineTableResolver(db.post, {
+    modify(query, { graph, context }) {
+      void graph.resolve(db.post, { context, info })
+      // @ts-expect-error the graph needs userId
+      void graph.resolve(db.post, { context: { tenant: "a" }, info })
+      return query
+    },
+  })
+})
+
 test("a table rejects names that its query does not have", () => {
   // @ts-expect-error the table has no such column
   defineTableResolver(db.post, { fields: { body: "txet" } })
@@ -87,4 +120,11 @@ test("a table rejects names that its query does not have", () => {
       author: r.relation({ modify: query => query.where({ text: "a" }) }),
     },
   })
+})
+
+test("a graph rejects a table that needs another context", () => {
+  // @ts-expect-error the context has no tenant
+  createGraphResolver({ Post: r.withContext<{ tenant: string }>().defineTableResolver(db.post) })
+  // @ts-expect-error the context has no tenant
+  r.graph<Context>({ Post: r.table<{ tenant: string }>(db.post) })
 })
