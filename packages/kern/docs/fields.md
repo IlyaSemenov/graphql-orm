@@ -105,7 +105,7 @@ const graph = r.graph({
 ```
 
 Write `modify` before `transform`, so that TypeScript knows the type of the value.
-Write such fields inside `fields` of `r.table`, and pass the type of the GraphQL context to `r.graph`, as in `r.graph<Context>`: TypeScript then checks the names of columns and relations in `fields` and in the callbacks.
+Write such fields inside `r.table` in `r.graph<Context>`, or inside the `defineTableResolver` that [`r.withContext<Context>()`](./resolving#type-the-context) returns: TypeScript then checks the names of columns and relations in `fields` and in the callbacks.
 With `r.table<Context>`, it does not check them.
 
 `transform` may return a promise.

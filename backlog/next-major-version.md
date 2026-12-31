@@ -6,6 +6,8 @@ Decided:
 
 - Restrict filters by default: `restrictFilters` becomes `true`, and `restrictFilters: false` restores filters by every column.
   Update [the decision](../contributing/decisions/resolving/filter-keys.md) and the guides on filters and access control, and describe in the changeset how to keep the filters of existing clients with `extraFilterColumns`.
+- Export each function under one name: keep `createGraphResolver`, `defineTableResolver`, `defineModelResolver`, `defineFieldResolver`, `defineRelationResolver`, `definePageResolver`, and `defineCursorPaginator`, and remove their short aliases, such as `r.graph` and `r.table`.
+  Rewrite the guides, READMEs, and playgrounds, which use the aliases, and list the replacements in the changeset.
 
 Open:
 

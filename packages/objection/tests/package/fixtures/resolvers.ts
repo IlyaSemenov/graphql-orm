@@ -30,6 +30,8 @@ export const user = r.model(UserModel, {
   },
 })
 export const graph = r.graph({ User: user })
+export const contextFunctions = r.withContext<{ userId: number }>()
+export const { defineModelResolver, createGraphResolver } = contextFunctions
 
 export function resolveUsers(context: unknown, info: GraphQLResolveInfo) {
   return graph.resolve(UserModel.query(), { context, info, filters: true })

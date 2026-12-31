@@ -9,7 +9,7 @@ import { joinTransforms, joinTransformsOnStart } from "../orm/transforms"
 export function createGraphResolver<Context = unknown>(
   types: Record<string, TableResolver<OrchidOrmTypes, Context>>,
   options?: GraphResolverOptions<OrchidOrmTypes, Context>,
-) {
+): OrchidGraphResolver<Context> {
   return new OrchidGraphResolver<Context>(types, options)
 }
 
@@ -24,7 +24,8 @@ type OrchidResolveQuery<T> = Query & {
         : "oneOrThrow"
 }
 
-class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrmTypes, Context> {
+/** A graph over tables of Orchid ORM. */
+export class OrchidGraphResolver<Context> extends GraphResolver<OrchidOrmTypes, Context> {
   constructor(
     public readonly types: Record<string, TableResolver<OrchidOrmTypes, Context>>,
     public override readonly options: GraphResolverOptions<OrchidOrmTypes, Context> = {},

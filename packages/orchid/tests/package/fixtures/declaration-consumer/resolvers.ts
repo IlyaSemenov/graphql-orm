@@ -5,7 +5,17 @@ import type { GraphQLResolveInfo } from "graphql"
 import * as r from "orchid-graphql"
 import type { Query, Table } from "orchid-orm"
 
-import { graph, page, paginator, relation, upperCase, user } from "../declarations/resolvers.js"
+import {
+  contextFunctions,
+  createGraphResolver,
+  defineTableResolver,
+  graph,
+  page,
+  paginator,
+  relation,
+  upperCase,
+  user,
+} from "../declarations/resolvers.js"
 
 declare const info: GraphQLResolveInfo
 declare const query: Query
@@ -14,6 +24,12 @@ declare const table: Table
 r.graph({ User: user })
 r.graph({ User: r.table(table, { fields: { name: upperCase, posts: page, friends: relation } }) })
 void graph.resolvePage(query, paginator, { context: undefined, info })
+contextFunctions.createGraphResolver({ User: contextFunctions.defineTableResolver(table) })
+createGraphResolver({
+  User: defineTableResolver(table, {
+    modify: (query, { context }) => query.where({ id: context.userId }),
+  }),
+})
 
 // @ts-expect-error A field resolver does not resolve a type.
 r.graph({ User: upperCase })

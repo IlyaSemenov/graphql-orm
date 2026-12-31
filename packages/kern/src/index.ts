@@ -1,5 +1,7 @@
 export * from "./filter"
 export type { KernOrmTypes } from "./orm/orm"
+export type { KernContextFunctions } from "./resolvers/context"
+export { withContext } from "./resolvers/context"
 export type { ColumnFieldOptions, ComputedFieldOptions, KernFieldResolver } from "./resolvers/field"
 export { defineFieldResolver, defineFieldResolver as field } from "./resolvers/field"
 export type { KernGraphResolver, RootPaginator } from "./resolvers/graph"
@@ -13,6 +15,7 @@ export { defineCursorPaginator as cursor, defineCursorPaginator } from "graphql-
 export type {
   FieldResolveContext,
   GraphResolveOptions,
+  GraphResolverOptions,
   OrmAdapter,
   OrmTypes,
   PaginateContext,
@@ -20,5 +23,6 @@ export type {
   ResolveTree,
   SortOrder,
   TableResolveContext,
+  TableResolver,
   TableResolverOptions,
 } from "graphql-orm"

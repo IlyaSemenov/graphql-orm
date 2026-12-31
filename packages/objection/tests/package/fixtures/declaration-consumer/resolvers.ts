@@ -5,6 +5,9 @@ import type { GraphQLResolveInfo } from "graphql"
 import * as r from "objection-graphql-resolver"
 
 import {
+  contextFunctions,
+  createGraphResolver,
+  defineModelResolver,
   graph,
   page,
   paginator,
@@ -22,6 +25,12 @@ r.graph({
   User: r.model(UserModel, { fields: { name: upperCase, posts: page, friends: relation } }),
 })
 void graph.resolvePage(query, paginator, { context: undefined, info })
+contextFunctions.createGraphResolver({ User: contextFunctions.defineModelResolver(UserModel) })
+createGraphResolver({
+  User: defineModelResolver(UserModel, {
+    modify: (query, { context }) => query.where("id", context.userId),
+  }),
+})
 
 // @ts-expect-error A field resolver does not resolve a type.
 r.graph({ User: upperCase })

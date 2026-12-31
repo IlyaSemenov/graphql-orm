@@ -1,4 +1,8 @@
 export * from "./filter"
+export type { ObjectionOrmTypes } from "./orm/orm"
+export type { ObjectionContextFunctions } from "./resolvers/context"
+export { withContext } from "./resolvers/context"
+export type { ObjectionGraphResolver } from "./resolvers/graph"
 export { createGraphResolver, createGraphResolver as graph } from "./resolvers/graph"
 export { defineModelResolver, defineModelResolver as model } from "./resolvers/model"
 export { defineCursorPaginator as cursor, defineCursorPaginator } from "graphql-orm"
@@ -8,6 +12,7 @@ export { defineRelationResolver, defineRelationResolver as relation } from "grap
 export type {
   FieldResolveContext,
   GraphResolveOptions,
+  GraphResolverOptions,
   OrmAdapter,
   OrmTypes,
   PaginateContext,
@@ -15,5 +20,6 @@ export type {
   ResolveTree,
   SortOrder,
   TableResolveContext,
+  TableResolver,
   TableResolverOptions,
 } from "graphql-orm"

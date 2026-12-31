@@ -24,6 +24,28 @@ type FieldMappingOptions<Fields, Resolver> =
   // A dynamic source exempts only its own field from name checking.
   | { fields?: { [K in keyof Fields as string extends Fields[K] ? never : K]?: Resolver } }
 
+/**
+ * Options of a resolver of an Orchid table.
+ * Literal sources in `fields` can name columns, relations, or the declared `modifiers`.
+ * `extraFilterColumns` accepts only names of columns.
+ */
+export type OrchidTableResolverOptions<
+  T extends Table,
+  Context,
+  ModifierName extends string,
+  Fields extends Record<string, unknown>,
+> = TableResolverOptions<OrchidOrmTypes, Context> & {
+  fields?: Fields
+  extraFilterColumns?: readonly (keyof T["shape"] & string)[]
+  // The named record infers keys from each branch, and the dictionary accepts branches that omit some keys.
+  modifiers?:
+    | Record<ModifierName, TableFilterModifier<OrchidOrmTypes, Context>>
+    | TableResolverOptions<OrchidOrmTypes, Context>["modifiers"]
+} & FieldMappingOptions<
+    Fields,
+    SimpleFieldResolver<OrchidOrmTypes, Context, TableField<T> | DeclaredModifierName<ModifierName>>
+  >
+
 /** A resolver that maps GraphQL fields to an Orchid table. */
 export function defineTableResolver<
   Context = unknown,
@@ -33,21 +55,7 @@ export function defineTableResolver<
   Fields extends Record<string, unknown> = Record<string, unknown>,
 >(
   table: T,
-  options: TableResolverOptions<OrchidOrmTypes, Context> & {
-    fields?: Fields
-    extraFilterColumns?: readonly (keyof T["shape"] & string)[]
-    // The named record infers keys from each branch, and the dictionary accepts branches that omit some keys.
-    modifiers?:
-      | Record<ModifierName, TableFilterModifier<OrchidOrmTypes, Context>>
-      | TableResolverOptions<OrchidOrmTypes, Context>["modifiers"]
-  } & FieldMappingOptions<
-      Fields,
-      SimpleFieldResolver<
-        OrchidOrmTypes,
-        Context,
-        TableField<T> | DeclaredModifierName<ModifierName>
-      >
-    > = {},
-) {
+  options: OrchidTableResolverOptions<T, Context, ModifierName, Fields> = {},
+): TableResolver<OrchidOrmTypes, Context> {
   return new TableResolver(orm, table, options)
 }

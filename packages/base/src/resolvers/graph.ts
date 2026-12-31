@@ -9,6 +9,7 @@ import type { ResolveTree } from "./resolve-tree"
 import { findSubtree, getPageNodeTree, getSelectionType } from "./resolve-tree"
 import type { TableResolver, TableResolverOptions } from "./table"
 
+/** Defaults of a graph for the resolvers of its types, whose own options take precedence. */
 export type GraphResolverOptions<Orm extends OrmTypes, Context> = Pick<
   TableResolverOptions<Orm, Context>,
   "allowAllFields" | "allowAllFilters" | "restrictFilters"

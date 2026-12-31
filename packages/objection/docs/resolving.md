@@ -116,3 +116,36 @@ const graph = r.graph<Context>({
 ```
 
 In the `transform` callback of `r.model`, use `transform(instance, { context })` to access that GraphQL context.
+
+To define the resolvers for your GraphQL types in separate modules, bind the context type once with `r.withContext`.
+Use the `defineModelResolver` and `createGraphResolver` that it returns instead of `r.model` and `r.graph`:
+
+```ts
+// context.ts
+export const { defineModelResolver, createGraphResolver } = r.withContext<Context>()
+```
+
+```ts
+// post.ts
+import { defineModelResolver } from "./context"
+
+export const Post = defineModelResolver(PostModel, {
+  fields: {
+    id: true,
+    author: true,
+    text: r.field({
+      // Anonymous viewers get only the beginning of the text.
+      transform: (text, _post, { context }) => (context.userId ? text : text.slice(0, 100)),
+    }),
+  },
+})
+```
+
+```ts
+// graph.ts
+import { createGraphResolver } from "./context"
+import { Post } from "./post"
+import { User } from "./user"
+
+export const graph = createGraphResolver({ User, Post })
+```

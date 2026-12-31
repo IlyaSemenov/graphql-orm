@@ -4,13 +4,30 @@
 import * as r from "@kern-orm/graphql"
 import type { GraphQLResolveInfo } from "graphql"
 
-import { db, graph, page, paginator, relation, upperCase, user } from "../declarations/resolvers.js"
+import {
+  contextFunctions,
+  createGraphResolver,
+  db,
+  defineTableResolver,
+  graph,
+  page,
+  paginator,
+  relation,
+  upperCase,
+  user,
+} from "../declarations/resolvers.js"
 
 declare const info: GraphQLResolveInfo
 
 r.graph({ User: user })
 r.graph({ User: r.table(db.user, { fields: { name: upperCase, posts: page, friends: relation } }) })
 void graph.resolvePage(db.user, paginator, { context: undefined, info })
+contextFunctions.createGraphResolver({ User: contextFunctions.defineTableResolver(db.user) })
+createGraphResolver({
+  User: defineTableResolver(db.user, {
+    modify: (query, { context }) => query.where({ id: context.userId }),
+  }),
+})
 
 // @ts-expect-error A field resolver does not resolve a type.
 r.graph({ User: upperCase })

@@ -59,6 +59,7 @@ export type TableFilterModifier<Orm extends OrmTypes, Context> = FilterModifier<
   TableResolveContext<Orm, Context>
 >
 
+/** Resolves a GraphQL type from a table or a model. */
 export class TableResolver<Orm extends OrmTypes, Context> {
   // Introspection results
   readonly relations: Set<string>

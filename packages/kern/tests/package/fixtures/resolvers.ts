@@ -41,6 +41,8 @@ export const user = r.table(db.user, {
   },
 })
 export const graph = r.graph({ User: user })
+export const contextFunctions = r.withContext<{ userId: number }>()
+export const { defineTableResolver, createGraphResolver } = contextFunctions
 
 export async function resolveUsers(context: unknown, info: GraphQLResolveInfo) {
   return await graph.resolve(db.user, { context, info, filters: true })
